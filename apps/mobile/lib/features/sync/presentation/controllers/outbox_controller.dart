@@ -18,11 +18,15 @@ class OutboxController extends _$OutboxController {
   /// Retourne `false` si l'élément est un conflit : seul un gestionnaire
   /// peut le résoudre depuis le dashboard, jamais depuis le mobile.
   Future<bool> retry(String clientRef) async {
-    final bool accepted = await ref
-        .read(outboxRepositoryProvider)
-        .retryFromScreen(clientRef);
+    // Résolus avant l'await : le provider peut être libéré pendant l'attente
+    // (appel via `ref.read` sans écoute), `ref` n'est plus utilisable ensuite.
+    final OutboxRepository repository = ref.read(outboxRepositoryProvider);
+    final SyncCoordinator coordinator = ref.read(
+      syncCoordinatorProvider.notifier,
+    );
+    final bool accepted = await repository.retryFromScreen(clientRef);
     if (accepted) {
-      unawaited(ref.read(syncCoordinatorProvider.notifier).triggerSync());
+      unawaited(coordinator.triggerSync());
     }
     return accepted;
   }

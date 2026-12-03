@@ -106,16 +106,13 @@ class MeterReadingController extends _$MeterReadingController {
       outboxRepositoryProvider,
     );
     List<String> dependsOn = const [];
-    final Map<String, dynamic> payload = <String, dynamic>{
-      'readingDate': readingDate,
-      'currentIndex': current.currentIndexInput,
-      'rolloverApplied': current.rolloverApplied,
-      'isEstimated': false,
-      'photoDocumentId': null,
-      'notes': null,
-      'clientRef': current.clientRef,
-      'meterId': current.meter.id,
-    };
+    final Map<String, dynamic> payload = buildMeterReadingPayload(
+      meterId: current.meter.id,
+      readingDate: readingDate,
+      currentIndex: current.currentIndexInput!,
+      rolloverApplied: current.rolloverApplied,
+      clientRef: current.clientRef,
+    );
     if (current.photoPath != null) {
       final File file = File(current.photoPath!);
       final int sizeBytes = await file.length();
@@ -143,4 +140,26 @@ class MeterReadingController extends _$MeterReadingController {
     state = current.copyWith(isSubmitting: false, queuedOffline: true);
     ref.read(syncCoordinatorProvider.notifier).triggerSync();
   }
+}
+
+/// Corps de l'opération `METER_READING`. Le serveur (schéma zod du
+/// gestionnaire) refuse `null` pour `photoDocumentId` et `notes` : une clé
+/// absente est acceptée, une clé à `null` rejette tout le relevé
+/// (`VALIDATION.INVALID_PAYLOAD`). `photoDocumentId` est inscrit plus tard
+/// par le moteur de synchronisation (`_documentFieldPaths`).
+Map<String, dynamic> buildMeterReadingPayload({
+  required String meterId,
+  required String readingDate,
+  required int currentIndex,
+  required bool rolloverApplied,
+  required String clientRef,
+}) {
+  return <String, dynamic>{
+    'readingDate': readingDate,
+    'currentIndex': currentIndex,
+    'rolloverApplied': rolloverApplied,
+    'isEstimated': false,
+    'clientRef': clientRef,
+    'meterId': meterId,
+  };
 }

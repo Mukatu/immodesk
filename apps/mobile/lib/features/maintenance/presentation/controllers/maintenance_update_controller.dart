@@ -90,13 +90,12 @@ class MaintenanceUpdateController extends _$MaintenanceUpdateController {
       outboxRepositoryProvider,
     );
     List<String> dependsOn = const [];
-    final Map<String, dynamic> payload = <String, dynamic>{
-      'newStatus': ?current.newStatus?.apiValue,
-      'message': current.message.trim().isEmpty ? null : current.message.trim(),
-      'photoDocumentId': null,
-      'clientRef': current.clientRef,
-      'requestId': requestId,
-    };
+    final Map<String, dynamic> payload = buildMaintenanceUpdatePayload(
+      requestId: requestId,
+      newStatus: current.newStatus?.apiValue,
+      message: current.message,
+      clientRef: current.clientRef,
+    );
     if (current.photoPath != null) {
       final File file = File(current.photoPath!);
       final int sizeBytes = await file.length();
@@ -124,4 +123,22 @@ class MaintenanceUpdateController extends _$MaintenanceUpdateController {
     state = current.copyWith(isSubmitting: false, queuedOffline: true);
     ref.read(syncCoordinatorProvider.notifier).triggerSync();
   }
+}
+
+/// Corps de l'opération `MAINTENANCE_UPDATE`. Le serveur (schéma zod du
+/// gestionnaire) refuse `null` pour `message` et `photoDocumentId` : les
+/// clés vides sont omises, jamais envoyées à `null`.
+Map<String, dynamic> buildMaintenanceUpdatePayload({
+  required String requestId,
+  String? newStatus,
+  required String message,
+  required String clientRef,
+}) {
+  final String trimmed = message.trim();
+  return <String, dynamic>{
+    'newStatus': ?newStatus,
+    if (trimmed.isNotEmpty) 'message': trimmed,
+    'clientRef': clientRef,
+    'requestId': requestId,
+  };
 }

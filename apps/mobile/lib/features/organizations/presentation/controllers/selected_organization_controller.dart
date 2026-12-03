@@ -7,7 +7,10 @@ part 'selected_organization_controller.g.dart';
 
 /// Organisation courante, persistée localement (table Drift `app_settings`)
 /// afin de survivre au redémarrage de l'application.
-@riverpod
+///
+/// État global de l'application : `keepAlive` empêche la libération du
+/// provider pendant les `await` des écrans qui l'appellent sans l'écouter.
+@Riverpod(keepAlive: true)
 class SelectedOrganizationController extends _$SelectedOrganizationController {
   @override
   Future<String?> build() async {

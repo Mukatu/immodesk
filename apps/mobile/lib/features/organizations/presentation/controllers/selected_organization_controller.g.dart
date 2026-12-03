@@ -10,6 +10,9 @@ part of 'selected_organization_controller.dart';
 // ignore_for_file: type=lint, type=warning
 /// Organisation courante, persistée localement (table Drift `app_settings`)
 /// afin de survivre au redémarrage de l'application.
+///
+/// État global de l'application : `keepAlive` empêche la libération du
+/// provider pendant les `await` des écrans qui l'appellent sans l'écouter.
 
 @ProviderFor(SelectedOrganizationController)
 final selectedOrganizationControllerProvider =
@@ -17,17 +20,23 @@ final selectedOrganizationControllerProvider =
 
 /// Organisation courante, persistée localement (table Drift `app_settings`)
 /// afin de survivre au redémarrage de l'application.
+///
+/// État global de l'application : `keepAlive` empêche la libération du
+/// provider pendant les `await` des écrans qui l'appellent sans l'écouter.
 final class SelectedOrganizationControllerProvider
     extends $AsyncNotifierProvider<SelectedOrganizationController, String?> {
   /// Organisation courante, persistée localement (table Drift `app_settings`)
   /// afin de survivre au redémarrage de l'application.
+  ///
+  /// État global de l'application : `keepAlive` empêche la libération du
+  /// provider pendant les `await` des écrans qui l'appellent sans l'écouter.
   SelectedOrganizationControllerProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'selectedOrganizationControllerProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -41,10 +50,13 @@ final class SelectedOrganizationControllerProvider
 }
 
 String _$selectedOrganizationControllerHash() =>
-    r'1b9bb843c6406f87f6ff0aeb281caf23119709db';
+    r'75a2d5fb0fa98376bc834eb7cf265e5a7c6dd016';
 
 /// Organisation courante, persistée localement (table Drift `app_settings`)
 /// afin de survivre au redémarrage de l'application.
+///
+/// État global de l'application : `keepAlive` empêche la libération du
+/// provider pendant les `await` des écrans qui l'appellent sans l'écouter.
 
 abstract class _$SelectedOrganizationController
     extends $AsyncNotifier<String?> {

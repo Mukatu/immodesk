@@ -86,9 +86,22 @@ class OrganizationSelectScreen extends ConsumerWidget {
     WidgetRef ref,
     OrganizationMembership membership,
   ) async {
-    await ref
-        .read(selectedOrganizationControllerProvider.notifier)
-        .select(membership.organization.id);
+    try {
+      await ref
+          .read(selectedOrganizationControllerProvider.notifier)
+          .select(membership.organization.id);
+    } on Object {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              "Impossible de sélectionner l'organisation. Réessayez.",
+            ),
+          ),
+        );
+      }
+      return;
+    }
     if (context.mounted) context.go(RoutePaths.home);
   }
 }

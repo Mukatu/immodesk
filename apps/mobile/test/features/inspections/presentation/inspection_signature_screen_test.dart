@@ -144,10 +144,6 @@ void main() {
       final ProviderContainer container = ProviderScope.containerOf(
         tester.element(find.byType(InspectionSignatureScreen)),
       );
-      // Force la résolution de l'organisation sélectionnée avant la
-      // signature : rien dans cet écran ne la lit plus tôt (contrairement à
-      // l'encaissement, dont le contrôleur l'attend dès son `build`).
-      await container.read(selectedOrganizationControllerProvider.future);
       final notifier = container.read(
         inspectionFlowControllerProvider.notifier,
       );

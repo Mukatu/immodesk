@@ -50,7 +50,7 @@ final class OutboxControllerProvider
   }
 }
 
-String _$outboxControllerHash() => r'd9689a6b4c28157a6d061d52bf3b8dc26de8bb73';
+String _$outboxControllerHash() => r'a2da2830a82f49c7aa0759eadf2972161d3a6a46';
 
 /// Actions de l'écran Outbox : nouvelle tentative manuelle, puis
 /// déclenchement immédiat d'un cycle de synchronisation si le réseau est

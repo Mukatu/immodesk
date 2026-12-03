@@ -123,13 +123,24 @@ class SyncEngine {
       organizationId,
       config.maxOperationsPerBatch,
     );
-    // Une ligne dont la dépendance (DOCUMENT) n'est pas encore résolue
-    // reste hors du lot : elle sera reprise à un cycle suivant.
+    // Une ligne dont une dépendance (DOCUMENT) n'est pas encore `SENT`
+    // (en attente, en échec) reste hors du lot : l'envoyer avec un
+    // `documentId` encore à `null` ferait perdre la pièce jointe (photo
+    // ignorée, signature absente) sans erreur visible. Elle sera reprise
+    // quand la pièce sera téléversée (ou relancée depuis l'écran Outbox).
+    final Map<String, String> statusByRef = {
+      for (final OutboxRow r in await outbox.all(organizationId))
+        r.clientRef: r.status,
+    };
     candidates = candidates
         .where(
           (row) => outbox
               .dependsOnOf(row)
-              .every((ref) => _dependencyResolvedSync(candidates, ref)),
+              .every(
+                (ref) =>
+                    !statusByRef.containsKey(ref) ||
+                    statusByRef[ref] == OutboxStatus.sent.dbValue,
+              ),
         )
         .toList();
     if (candidates.isEmpty) return;
@@ -158,12 +169,6 @@ class SyncEngine {
     await _applyResults(result);
   }
 
-  bool _dependencyResolvedSync(List<OutboxRow> batch, String ref) {
-    // Une dépendance absente du lot est considérée déjà résolue (DOCUMENT
-    // envoyé hors bande, voir `_uploadPendingDocuments`).
-    return batch.every((r) => r.clientRef != ref);
-  }
-
   Future<SyncBatchInput> _buildBatchInput(
     String organizationId,
     String batchRef,
@@ -177,6 +182,11 @@ class SyncEngine {
     } catch (_) {
       // Indisponible en environnement de test : champ informatif seulement.
     }
+    // `dependsOn` ne référence que des opérations du MÊME lot : le serveur
+    // ignore (SKIPPED, `SYNC.DEPENDENCY_REJECTED`) toute opération dont une
+    // dépendance est absente du lot, et les `DOCUMENT` sont déjà envoyés
+    // hors bande (donc absents du lot).
+    final Set<String> batchRefs = ordered.map((r) => r.clientRef).toSet();
     return SyncBatchInput(
       batchRef: batchRef,
       deviceId: deviceId,
@@ -193,7 +203,7 @@ class SyncEngine {
           clientRef: row.clientRef,
           type: OutboxOperationType.fromApiValue(row.operation),
           clientCreatedAt: row.createdAt.toIso8601String(),
-          dependsOn: outbox.dependsOnOf(row),
+          dependsOn: outbox.dependsOnOf(row).where(batchRefs.contains).toList(),
           payload: payload,
         );
       }).toList(),

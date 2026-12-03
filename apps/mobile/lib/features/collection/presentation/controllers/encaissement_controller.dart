@@ -316,14 +316,16 @@ class EncaissementController extends _$EncaissementController {
       type: OutboxOperationType.cashReceipt,
       clientRef: current.clientRef,
       dependsOn: dependsOn,
+      // Pas de clé à `null` : le schéma zod du serveur (`.optional()`)
+      // rejette `null` et ferait échouer toute l'opération. Le champ
+      // `paperReceiptDocumentId` est ajouté par le moteur de synchro une
+      // fois la photo téléversée.
       payload: <String, dynamic>{
         'tenantId': current.primaryInvoice.tenant.id,
         'leaseId': current.primaryInvoice.lease.id,
         'amount': current.amount,
-        'allocations': null,
         'autoAllocate': true,
-        'signatureDataUrl': signatureDataUrl,
-        'paperReceiptDocumentId': null,
+        'signatureDataUrl': ?signatureDataUrl,
         'clientRef': current.clientRef,
       },
     );

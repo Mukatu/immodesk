@@ -8,31 +8,42 @@ import '../../domain/entities/invoice_summary.dart';
 /// seule côté mobile en phase 3. `X-Organization-Id` requis, comme pour le
 /// portefeuille et les baux.
 ///
-/// Remarque : la pagination par curseur du contrat n'est pas exploitée ici
-/// (une seule page, `limit=200`), comme pour `PortfolioRemoteDataSource` et
-/// `LeasesRemoteDataSource`.
+/// Le serveur plafonne `limit` à 100 (au-delà : 422) : on lit donc les pages
+/// successives via `pageInfo.nextCursor`.
 class CollectionRemoteDataSource {
   CollectionRemoteDataSource(this._dio);
 
   final Dio _dio;
+
+  /// Garde-fou contre une boucle de curseur (100 x 50 = 5 000 factures).
+  static const int _maxPages = 50;
 
   Options _orgHeaders(String organizationId) =>
       Options(headers: <String, String>{'X-Organization-Id': organizationId});
 
   Future<List<InvoiceSummary>> fetchInvoices(String organizationId) async {
     try {
-      final Response<dynamic> response = await _dio.get<dynamic>(
-        '/invoices',
-        queryParameters: const {'limit': 200},
-        options: _orgHeaders(organizationId),
-      );
-      final Map<String, dynamic> data = response.data as Map<String, dynamic>;
-      final List<dynamic> items = data['items'] as List<dynamic>? ?? const [];
-      return items
-          .map(
+      final List<InvoiceSummary> invoices = [];
+      String? cursor;
+      for (int page = 0; page < _maxPages; page++) {
+        final Response<dynamic> response = await _dio.get<dynamic>(
+          '/invoices',
+          queryParameters: <String, dynamic>{'limit': 100, 'cursor': ?cursor},
+          options: _orgHeaders(organizationId),
+        );
+        final Map<String, dynamic> data = response.data as Map<String, dynamic>;
+        final List<dynamic> items = data['items'] as List<dynamic>? ?? const [];
+        invoices.addAll(
+          items.map(
             (dynamic e) => InvoiceSummary.fromJson(e as Map<String, dynamic>),
-          )
-          .toList();
+          ),
+        );
+        cursor =
+            (data['pageInfo'] as Map<String, dynamic>?)?['nextCursor']
+                as String?;
+        if (cursor == null) break;
+      }
+      return invoices;
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);
     }

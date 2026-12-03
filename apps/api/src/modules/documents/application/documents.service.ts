@@ -4,6 +4,7 @@ import { DomainError } from '../../../shared/errors/domain-error';
 import { newId } from '../../../shared/ids/uuid';
 import { toJsonAmount } from '../../../shared/money/amount';
 import { PrismaService, type TenantClient } from '../../../shared/prisma/prisma.service';
+import type { MemberRole } from '../../../shared/tenant/tenant-context';
 import { audit, AuditService } from '../../audit/application/audit.service';
 import { AUDIT_OPERATIONS, toJsonState } from '../../audit/domain/audit-entry';
 import {
@@ -16,6 +17,11 @@ import {
   type RelatedEntityType,
 } from '../domain/document-rules';
 import { OBJECT_STORAGE, type ObjectStorage } from '../domain/storage.port';
+import {
+  assertCollectorMayUpload,
+  isCollectorRestricted,
+} from '../domain/collector-document-policy';
+import { assertRelatedEntityInCollectorScope } from './collector-document-scope';
 
 export interface UploadUrlInput {
   fileName: string;
@@ -114,8 +120,10 @@ export class DocumentsService {
     organizationId: string,
     userId: string,
     input: UploadUrlInput,
+    actorRole: MemberRole | null,
   ): Promise<{ uploadUrl: string; objectKey: string; expiresAt: string; maxSizeBytes: number }> {
     const maxSizeBytes = assertUploadAllowed(input.mimeType, input.sizeBytes);
+    await this.assertRoleMayUpload(organizationId, userId, input, actorRole);
     const documentId = newId();
     const objectKey = buildObjectKey({
       organizationId,
@@ -158,9 +166,11 @@ export class DocumentsService {
     organizationId: string,
     userId: string,
     input: RegisterDocumentInput,
+    actorRole: MemberRole | null,
   ): Promise<DocumentView> {
     assertObjectKeyBelongsTo(input.objectKey, organizationId);
     assertUploadAllowed(input.mimeType, input.sizeBytes);
+    await this.assertRoleMayUpload(organizationId, userId, input, actorRole);
 
     const stored = await this.storage.headObject(input.objectKey);
     if (!stored) {
@@ -202,6 +212,38 @@ export class DocumentsService {
       });
       return toDocumentView(created);
     });
+  }
+
+  /**
+   * Politique du démarcheur, appliquée à la demande d'URL comme à
+   * l'enregistrement (en ligne ou par lot de synchronisation) : types de
+   * pièce de terrain seulement, et entité de rattachement dans son périmètre.
+   * Gestionnaire et propriétaire : aucune restriction supplémentaire.
+   * `actorRole` est `null` pour un appelant hors rôle d'organisation (portail
+   * locataire), qui applique ses propres règles.
+   */
+  private async assertRoleMayUpload(
+    organizationId: string,
+    userId: string,
+    input: {
+      kind: DocumentKind;
+      mimeType: string;
+      relatedEntityType?: RelatedEntityType | null;
+      relatedEntityId?: string | null;
+    },
+    actorRole: MemberRole | null,
+  ): Promise<void> {
+    if (!isCollectorRestricted(actorRole)) return;
+    assertCollectorMayUpload(input);
+    if (!input.relatedEntityType || !input.relatedEntityId) return;
+    await this.prisma.withTenant(organizationId, userId, (tx) =>
+      assertRelatedEntityInCollectorScope(
+        tx,
+        userId,
+        input.relatedEntityType,
+        input.relatedEntityId,
+      ),
+    );
   }
 
   /**

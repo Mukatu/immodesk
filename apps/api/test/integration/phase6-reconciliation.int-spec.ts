@@ -169,6 +169,7 @@ describe('Phase 6 — moteur de rapprochement (lot 3)', () => {
       ctx,
       agency.organizationId,
       `checksum-exact-${uuidv7()}`,
+      collector.userId,
     );
 
     const declared = await api(ctx, 'POST', '/bank-transfer-declarations', {
@@ -252,6 +253,7 @@ describe('Phase 6 — moteur de rapprochement (lot 3)', () => {
       ctx,
       agency.organizationId,
       `checksum-suggest-${uuidv7()}`,
+      collector.userId,
     );
 
     const declared = await api(ctx, 'POST', '/bank-transfer-declarations', {

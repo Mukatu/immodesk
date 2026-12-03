@@ -191,6 +191,14 @@ export const ERROR_CATALOG = {
     status: 422,
     message: "Clé d'objet invalide pour cette organisation.",
   },
+  'DOCUMENTS.FORBIDDEN_FOR_ROLE': {
+    status: 403,
+    message: 'Votre rôle ne permet pas de déposer ce type de pièce.',
+  },
+  'DOCUMENTS.ATTACHMENT_FORBIDDEN': {
+    status: 403,
+    message: 'Cette pièce ne peut pas être rattachée par votre rôle.',
+  },
   'DOCUMENTS.STORAGE_UNAVAILABLE': {
     status: 503,
     message: 'Stockage de fichiers indisponible. Réessayez dans un instant.',

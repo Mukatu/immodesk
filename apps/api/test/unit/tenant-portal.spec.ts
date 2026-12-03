@@ -158,6 +158,8 @@ describe('TenantDocumentsService — restriction au bail de la session', () => {
       'org-2',
       'u1',
       expect.objectContaining({ relatedEntityId: 'lease-2' }),
+      // Portail locataire : aucun rôle d'organisation, pas de politique démarcheur.
+      null,
     );
   });
 });

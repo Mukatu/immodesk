@@ -59,10 +59,14 @@ export class DocumentOperationHandler implements SyncOperationHandler {
     if (existing) return { replayed: true, resourceId: existing };
 
     try {
-      const created = await this.documents.register(organizationId, reader.userId, {
-        ...parsed.data,
-        clientRef: context.clientRef,
-      });
+      // Même politique de rôle que `POST /v1/documents` : un démarcheur ne
+      // contourne pas la restriction des types de pièce par un lot.
+      const created = await this.documents.register(
+        organizationId,
+        reader.userId,
+        { ...parsed.data, clientRef: context.clientRef },
+        reader.role,
+      );
       return { replayed: false, resourceId: created.id };
     } catch (error) {
       if (isUniqueViolation(error, 'client_ref')) {

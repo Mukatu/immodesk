@@ -7,6 +7,7 @@ import { readOperationalSettings } from '../../../shared/settings/operational-se
 import { businessToday } from '../../../shared/time/business-date';
 import { audit, AuditService } from '../../audit/application/audit.service';
 import { AUDIT_OPERATIONS, toJsonState } from '../../audit/domain/audit-entry';
+import { assertDocumentsAttachable } from '../../documents/application/collector-document-scope';
 import { DocumentsService } from '../../documents/application/documents.service';
 import { NumberingService } from '../../numbering/application/numbering.service';
 import {
@@ -147,6 +148,9 @@ export class CashReceiptsService implements CashReceiptCanceller {
       });
       if (!paper)
         throw new DomainError('DOCUMENTS.NOT_FOUND', { documentId: input.paperReceiptDocumentId });
+      await assertDocumentsAttachable(tx, organizationId, reader.userId, [
+        input.paperReceiptDocumentId,
+      ]);
     }
 
     // Le paiement prend le verrou de la série PAY en premier ; le compteur du

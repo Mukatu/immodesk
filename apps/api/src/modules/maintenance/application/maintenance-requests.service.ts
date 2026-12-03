@@ -6,6 +6,7 @@ import { PrismaService, type TenantClient } from '../../../shared/prisma/prisma.
 import { readOperationalSettings } from '../../../shared/settings/operational-settings';
 import { audit, AuditService } from '../../audit/application/audit.service';
 import { AUDIT_OPERATIONS, toJsonState } from '../../audit/domain/audit-entry';
+import { assertDocumentsAttachable } from '../../documents/application/collector-document-scope';
 import { NumberingService } from '../../numbering/application/numbering.service';
 import {
   assertTransition,
@@ -253,6 +254,9 @@ export class MaintenanceRequestsService {
     if (!before) throw notFound('maintenance_requests', id);
 
     if (params.newStatus) assertTransition(before.status as MaintenanceStatus, params.newStatus);
+    await assertDocumentsAttachable(tx, before.organization_id, actorUserId, [
+      params.photoDocumentId,
+    ]);
 
     const after = (await tx.maintenance_requests.update({
       where: { id },

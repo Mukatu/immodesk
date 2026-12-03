@@ -20,8 +20,8 @@ const Map<String, dynamic> _meResponse = {
     'id': 'landlord-2',
     'displayName': 'Alice Ndongo',
     'primaryPhone': '+33601020304',
-    'city': 'Paris',
-    'countryCode': 'FR',
+    'email': null,
+    'isDiaspora': true,
     'payoutMethod': 'BANK_TRANSFER',
   },
   'organizations': [
@@ -125,7 +125,7 @@ void main() {
     when(() => mockDio.get<dynamic>('/portal/me')).thenAnswer(
       (_) async => _ok('/portal/me', {
         ..._meResponse,
-        'landlord': {..._meResponse['landlord']! as Map, 'countryCode': 'CG'},
+        'landlord': {..._meResponse['landlord']! as Map, 'isDiaspora': false},
       }),
     );
     await tester.pumpWidget(buildApp());

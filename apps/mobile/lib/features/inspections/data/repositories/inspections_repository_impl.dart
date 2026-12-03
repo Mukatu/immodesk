@@ -30,23 +30,28 @@ class InspectionsRepositoryImpl implements InspectionsRepository {
   }) async {
     final File file = File(filePath);
     final int sizeBytes = await file.length();
+    // Le type MIME est signé dans l'URL : il doit décrire le fichier réel
+    // (les signatures sont des PNG, les photos des JPEG).
+    final String mimeType = fileName.toLowerCase().endsWith('.png')
+        ? 'image/png'
+        : 'image/jpeg';
     final upload = await _documents.requestUploadUrl(
       organizationId: organizationId,
       fileName: fileName,
-      mimeType: 'image/jpeg',
+      mimeType: mimeType,
       sizeBytes: sizeBytes,
       kind: kind,
     );
     await _documents.putFile(
       uploadUrl: upload.uploadUrl,
       file: file,
-      mimeType: 'image/jpeg',
+      mimeType: mimeType,
     );
     final document = await _documents.registerDocument(
       organizationId: organizationId,
       objectKey: upload.objectKey,
       fileName: fileName,
-      mimeType: 'image/jpeg',
+      mimeType: mimeType,
       sizeBytes: sizeBytes,
       kind: kind,
     );

@@ -67,7 +67,7 @@ class _PayoutCard extends StatelessWidget {
       child: ListTile(
         title: Text(payout.reference),
         subtitle: Text(
-          '${payout.method.label} · ${payout.paidAt ?? payout.scheduledDate ?? 'date à confirmer'}',
+          '${payout.method.label} · ${payout.paidAt ?? 'date à confirmer'}',
         ),
         trailing: Column(
           mainAxisAlignment: MainAxisAlignment.center,

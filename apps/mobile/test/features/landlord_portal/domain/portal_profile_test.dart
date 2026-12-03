@@ -7,8 +7,8 @@ const Map<String, dynamic> _landlordCongoJson = {
   'id': 'landlord-1',
   'displayName': 'Jean Makosso',
   'primaryPhone': '+242066000001',
-  'city': 'Brazzaville',
-  'countryCode': 'CG',
+  'email': null,
+  'isDiaspora': false,
   'payoutMethod': 'MOBILE_MONEY',
 };
 
@@ -16,8 +16,8 @@ const Map<String, dynamic> _landlordDiasporaJson = {
   'id': 'landlord-2',
   'displayName': 'Alice Ndongo',
   'primaryPhone': '+33601020304',
-  'city': 'Paris',
-  'countryCode': 'FR',
+  'email': 'alice@example.com',
+  'isDiaspora': true,
   'payoutMethod': 'BANK_TRANSFER',
 };
 
@@ -37,12 +37,10 @@ void main() {
       expect(landlord.isDiaspora, isTrue);
     });
 
-    test('insensible à la casse du code pays', () {
-      final PortalLandlord landlord = PortalLandlord.fromJson({
-        ..._landlordCongoJson,
-        'countryCode': 'cg',
-      });
-      expect(landlord.isDiaspora, isFalse);
+    test('le serveur ne renvoie ni ville ni code pays (portal-views.ts)', () {
+      expect(_landlordCongoJson.containsKey('city'), isFalse);
+      expect(_landlordCongoJson.containsKey('countryCode'), isFalse);
+      expect(PortalLandlord.fromJson(_landlordCongoJson).email, isNull);
     });
   });
 

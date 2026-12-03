@@ -187,6 +187,14 @@ void main() {
       expect(rows.single.operation, 'CASH_RECEIPT');
       expect(rows.single.status, 'PENDING');
 
+      // Le serveur valide le payload avec zod (`.optional()` refuse `null`) :
+      // aucune valeur nulle ne doit partir dans l'enveloppe de synchro.
+      final Map<String, dynamic> payload =
+          jsonDecode(rows.single.payload) as Map<String, dynamic>;
+      expect(payload.entries.where((e) => e.value == null), isEmpty);
+      expect(payload['autoAllocate'], true);
+      expect(payload['amount'], isA<int>());
+
       // Retour à la tournée avec confirmation visible.
       expect(find.text('TOURNEE'), findsOneWidget);
       expect(find.text(EncaissementState.queuedOfflineMessage), findsOneWidget);

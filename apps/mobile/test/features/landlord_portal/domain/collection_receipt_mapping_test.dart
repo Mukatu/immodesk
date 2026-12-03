@@ -13,14 +13,14 @@ const Map<String, dynamic> _collectionJson = {
   'invoiceNumber': 'LOY-202608-0001',
 };
 
+// Forme réelle de `toPortalReceiptView` (landlord-portal/application/portal-views.ts).
 const Map<String, dynamic> _receiptJson = {
   'id': 'receipt-1',
   'receiptNumber': 'QUI-202608-0001',
+  'issueDate': '2026-08-05',
   'amount': 150000,
-  'receivedAt': '2026-08-05T09:00:00Z',
-  'tenant': {'id': 'tenant-1', 'displayName': 'Alice Ndongo'},
-  'unit': {'id': 'unit-1', 'code': 'A01'},
-  'downloadUrl': 'https://storage.immodesk.app/quittance.pdf?sig=x',
+  'status': 'ISSUED',
+  'documentId': null,
 };
 
 void main() {
@@ -34,11 +34,14 @@ void main() {
     expect(collection.unit.code, 'A01');
   });
 
-  test('ReceiptSummary.fromJson lit une quittance téléchargeable', () {
-    final ReceiptSummary receipt = ReceiptSummary.fromJson(_receiptJson);
-    expect(receipt.receiptNumber, 'QUI-202608-0001');
-    expect(receipt.amount, 150000);
-    expect(receipt.tenant.displayName, 'Alice Ndongo');
-    expect(receipt.downloadUrl, contains('quittance.pdf'));
-  });
+  test(
+    'ReceiptSummary.fromJson lit la quittance telle que le serveur la sert',
+    () {
+      final ReceiptSummary receipt = ReceiptSummary.fromJson(_receiptJson);
+      expect(receipt.receiptNumber, 'QUI-202608-0001');
+      expect(receipt.issueDate, '2026-08-05');
+      expect(receipt.amount, 150000);
+      expect(receipt.documentId, isNull);
+    },
+  );
 }

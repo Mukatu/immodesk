@@ -162,4 +162,73 @@ void main() {
     final rows = await outbox.all('org-1');
     expect(rows.single.status, 'PENDING');
   });
+
+  // Le serveur (`SyncBatchApplier` / `sortByDependencies`) SAUTE toute
+  // opération dont une dépendance est absente du lot : les DOCUMENT, déjà
+  // téléversés hors bande, ne doivent donc jamais figurer dans `dependsOn`.
+  test(
+    'dependsOn envoyé ne contient que des opérations du lot (DOCUMENT exclus)',
+    () async {
+      final String docRef = await outbox.enqueue(
+        organizationId: 'org-1',
+        type: OutboxOperationType.document,
+        payload: const {'filePath': '/tmp/p.jpg', 'sizeBytes': 3},
+      );
+      final String ref = await outbox.enqueue(
+        organizationId: 'org-1',
+        type: OutboxOperationType.inspectionSubmit,
+        dependsOn: [docRef],
+        payload: const {
+          '_documentFieldPaths': {'x': 'agentSignatureDocumentId'},
+          'agentSignatureDocumentId': null,
+        },
+      );
+      final SyncEngine withUpload = SyncEngine(
+        db: db,
+        outbox: outbox,
+        remote: remote,
+        pullService: pullService,
+        documentUploader: (_) async => 'doc-uuid-1',
+      );
+      SyncBatchInput? sent;
+      when(() => remote.postBatch(any(), any())).thenAnswer((invocation) async {
+        sent = invocation.positionalArguments[1] as SyncBatchInput;
+        return _resultFor(sent!.batchRef, {ref: SyncOperationOutcome.applied});
+      });
+
+      await withUpload.runCycle('org-1', _config);
+
+      expect(sent!.operations, hasLength(1));
+      final json = sent!.operations.single.toJson();
+      expect(json.containsKey('dependsOn'), isFalse);
+      expect(json['type'], 'INSPECTION_SUBMIT');
+    },
+  );
+
+  test(
+    'une opération dont le DOCUMENT est en échec reste en attente',
+    () async {
+      final String docRef = await outbox.enqueue(
+        organizationId: 'org-1',
+        type: OutboxOperationType.document,
+        payload: const {'filePath': '/tmp/p.jpg'},
+      );
+      await outbox.markFailedOrConflict(
+        docRef,
+        isConflict: false,
+        code: 'X',
+        message: 'échec',
+      );
+      await outbox.enqueue(
+        organizationId: 'org-1',
+        type: OutboxOperationType.meterReading,
+        dependsOn: [docRef],
+        payload: const {'photoDocumentId': null},
+      );
+
+      await engine.runCycle('org-1', _config);
+
+      verifyNever(() => remote.postBatch(any(), any()));
+    },
+  );
 }

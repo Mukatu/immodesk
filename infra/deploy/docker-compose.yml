@@ -219,6 +219,8 @@ services:
       WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:?à renseigner dans .env}
       WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
       WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+      # Jamais vide : l'URL de la Graph API serait cassée (le schéma de l'API n'a qu'un défaut).
+      WHATSAPP_API_VERSION: ${WHATSAPP_API_VERSION:-v21.0}
       SMS_PROVIDER: ${SMS_PROVIDER:-fake}
       SMS_GATEWAY_URL: ${SMS_GATEWAY_URL:-}
       SMS_GATEWAY_USERNAME: ${SMS_GATEWAY_USERNAME:-}

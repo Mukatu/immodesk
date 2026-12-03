@@ -4221,6 +4221,381 @@ class CachedDunningRunsCompanion extends UpdateCompanion<CachedDunningRunRow> {
   }
 }
 
+class $SyncPullRecordsTable extends SyncPullRecords
+    with TableInfo<$SyncPullRecordsTable, SyncPullRecordRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncPullRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _organizationIdMeta = const VerificationMeta(
+    'organizationId',
+  );
+  @override
+  late final GeneratedColumn<String> organizationId = GeneratedColumn<String>(
+    'organization_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _resourceTypeMeta = const VerificationMeta(
+    'resourceType',
+  );
+  @override
+  late final GeneratedColumn<String> resourceType = GeneratedColumn<String>(
+    'resource_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cachedAtMeta = const VerificationMeta(
+    'cachedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> cachedAt = GeneratedColumn<DateTime>(
+    'cached_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    organizationId,
+    resourceType,
+    id,
+    payload,
+    cachedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_pull_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncPullRecordRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('organization_id')) {
+      context.handle(
+        _organizationIdMeta,
+        organizationId.isAcceptableOrUnknown(
+          data['organization_id']!,
+          _organizationIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_organizationIdMeta);
+    }
+    if (data.containsKey('resource_type')) {
+      context.handle(
+        _resourceTypeMeta,
+        resourceType.isAcceptableOrUnknown(
+          data['resource_type']!,
+          _resourceTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_resourceTypeMeta);
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    if (data.containsKey('cached_at')) {
+      context.handle(
+        _cachedAtMeta,
+        cachedAt.isAcceptableOrUnknown(data['cached_at']!, _cachedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {organizationId, resourceType, id};
+  @override
+  SyncPullRecordRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncPullRecordRow(
+      organizationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}organization_id'],
+      )!,
+      resourceType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}resource_type'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload'],
+      )!,
+      cachedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}cached_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SyncPullRecordsTable createAlias(String alias) {
+    return $SyncPullRecordsTable(attachedDatabase, alias);
+  }
+}
+
+class SyncPullRecordRow extends DataClass
+    implements Insertable<SyncPullRecordRow> {
+  final String organizationId;
+
+  /// Clé de `changed` côté serveur (`leases`, `units`…), identique au
+  /// `resourceType` de `deleted`.
+  final String resourceType;
+  final String id;
+  final String payload;
+  final DateTime cachedAt;
+  const SyncPullRecordRow({
+    required this.organizationId,
+    required this.resourceType,
+    required this.id,
+    required this.payload,
+    required this.cachedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['organization_id'] = Variable<String>(organizationId);
+    map['resource_type'] = Variable<String>(resourceType);
+    map['id'] = Variable<String>(id);
+    map['payload'] = Variable<String>(payload);
+    map['cached_at'] = Variable<DateTime>(cachedAt);
+    return map;
+  }
+
+  SyncPullRecordsCompanion toCompanion(bool nullToAbsent) {
+    return SyncPullRecordsCompanion(
+      organizationId: Value(organizationId),
+      resourceType: Value(resourceType),
+      id: Value(id),
+      payload: Value(payload),
+      cachedAt: Value(cachedAt),
+    );
+  }
+
+  factory SyncPullRecordRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncPullRecordRow(
+      organizationId: serializer.fromJson<String>(json['organizationId']),
+      resourceType: serializer.fromJson<String>(json['resourceType']),
+      id: serializer.fromJson<String>(json['id']),
+      payload: serializer.fromJson<String>(json['payload']),
+      cachedAt: serializer.fromJson<DateTime>(json['cachedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'organizationId': serializer.toJson<String>(organizationId),
+      'resourceType': serializer.toJson<String>(resourceType),
+      'id': serializer.toJson<String>(id),
+      'payload': serializer.toJson<String>(payload),
+      'cachedAt': serializer.toJson<DateTime>(cachedAt),
+    };
+  }
+
+  SyncPullRecordRow copyWith({
+    String? organizationId,
+    String? resourceType,
+    String? id,
+    String? payload,
+    DateTime? cachedAt,
+  }) => SyncPullRecordRow(
+    organizationId: organizationId ?? this.organizationId,
+    resourceType: resourceType ?? this.resourceType,
+    id: id ?? this.id,
+    payload: payload ?? this.payload,
+    cachedAt: cachedAt ?? this.cachedAt,
+  );
+  SyncPullRecordRow copyWithCompanion(SyncPullRecordsCompanion data) {
+    return SyncPullRecordRow(
+      organizationId: data.organizationId.present
+          ? data.organizationId.value
+          : this.organizationId,
+      resourceType: data.resourceType.present
+          ? data.resourceType.value
+          : this.resourceType,
+      id: data.id.present ? data.id.value : this.id,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      cachedAt: data.cachedAt.present ? data.cachedAt.value : this.cachedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncPullRecordRow(')
+          ..write('organizationId: $organizationId, ')
+          ..write('resourceType: $resourceType, ')
+          ..write('id: $id, ')
+          ..write('payload: $payload, ')
+          ..write('cachedAt: $cachedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(organizationId, resourceType, id, payload, cachedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncPullRecordRow &&
+          other.organizationId == this.organizationId &&
+          other.resourceType == this.resourceType &&
+          other.id == this.id &&
+          other.payload == this.payload &&
+          other.cachedAt == this.cachedAt);
+}
+
+class SyncPullRecordsCompanion extends UpdateCompanion<SyncPullRecordRow> {
+  final Value<String> organizationId;
+  final Value<String> resourceType;
+  final Value<String> id;
+  final Value<String> payload;
+  final Value<DateTime> cachedAt;
+  final Value<int> rowid;
+  const SyncPullRecordsCompanion({
+    this.organizationId = const Value.absent(),
+    this.resourceType = const Value.absent(),
+    this.id = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.cachedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncPullRecordsCompanion.insert({
+    required String organizationId,
+    required String resourceType,
+    required String id,
+    required String payload,
+    this.cachedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : organizationId = Value(organizationId),
+       resourceType = Value(resourceType),
+       id = Value(id),
+       payload = Value(payload);
+  static Insertable<SyncPullRecordRow> custom({
+    Expression<String>? organizationId,
+    Expression<String>? resourceType,
+    Expression<String>? id,
+    Expression<String>? payload,
+    Expression<DateTime>? cachedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (organizationId != null) 'organization_id': organizationId,
+      if (resourceType != null) 'resource_type': resourceType,
+      if (id != null) 'id': id,
+      if (payload != null) 'payload': payload,
+      if (cachedAt != null) 'cached_at': cachedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncPullRecordsCompanion copyWith({
+    Value<String>? organizationId,
+    Value<String>? resourceType,
+    Value<String>? id,
+    Value<String>? payload,
+    Value<DateTime>? cachedAt,
+    Value<int>? rowid,
+  }) {
+    return SyncPullRecordsCompanion(
+      organizationId: organizationId ?? this.organizationId,
+      resourceType: resourceType ?? this.resourceType,
+      id: id ?? this.id,
+      payload: payload ?? this.payload,
+      cachedAt: cachedAt ?? this.cachedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (organizationId.present) {
+      map['organization_id'] = Variable<String>(organizationId.value);
+    }
+    if (resourceType.present) {
+      map['resource_type'] = Variable<String>(resourceType.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    if (cachedAt.present) {
+      map['cached_at'] = Variable<DateTime>(cachedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncPullRecordsCompanion(')
+          ..write('organizationId: $organizationId, ')
+          ..write('resourceType: $resourceType, ')
+          ..write('id: $id, ')
+          ..write('payload: $payload, ')
+          ..write('cachedAt: $cachedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4239,6 +4614,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $CachedRemittancesTable(this);
   late final $CachedDunningRunsTable cachedDunningRuns =
       $CachedDunningRunsTable(this);
+  late final $SyncPullRecordsTable syncPullRecords = $SyncPullRecordsTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4254,6 +4632,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cachedCashReceipts,
     cachedRemittances,
     cachedDunningRuns,
+    syncPullRecords,
   ];
 }
 
@@ -6530,6 +6909,216 @@ typedef $$CachedDunningRunsTableProcessedTableManager =
       CachedDunningRunRow,
       PrefetchHooks Function()
     >;
+typedef $$SyncPullRecordsTableCreateCompanionBuilder =
+    SyncPullRecordsCompanion Function({
+      required String organizationId,
+      required String resourceType,
+      required String id,
+      required String payload,
+      Value<DateTime> cachedAt,
+      Value<int> rowid,
+    });
+typedef $$SyncPullRecordsTableUpdateCompanionBuilder =
+    SyncPullRecordsCompanion Function({
+      Value<String> organizationId,
+      Value<String> resourceType,
+      Value<String> id,
+      Value<String> payload,
+      Value<DateTime> cachedAt,
+      Value<int> rowid,
+    });
+
+class $$SyncPullRecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncPullRecordsTable> {
+  $$SyncPullRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get organizationId => $composableBuilder(
+    column: $table.organizationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get resourceType => $composableBuilder(
+    column: $table.resourceType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get cachedAt => $composableBuilder(
+    column: $table.cachedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncPullRecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncPullRecordsTable> {
+  $$SyncPullRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get organizationId => $composableBuilder(
+    column: $table.organizationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get resourceType => $composableBuilder(
+    column: $table.resourceType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get cachedAt => $composableBuilder(
+    column: $table.cachedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncPullRecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncPullRecordsTable> {
+  $$SyncPullRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get organizationId => $composableBuilder(
+    column: $table.organizationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get resourceType => $composableBuilder(
+    column: $table.resourceType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get cachedAt =>
+      $composableBuilder(column: $table.cachedAt, builder: (column) => column);
+}
+
+class $$SyncPullRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncPullRecordsTable,
+          SyncPullRecordRow,
+          $$SyncPullRecordsTableFilterComposer,
+          $$SyncPullRecordsTableOrderingComposer,
+          $$SyncPullRecordsTableAnnotationComposer,
+          $$SyncPullRecordsTableCreateCompanionBuilder,
+          $$SyncPullRecordsTableUpdateCompanionBuilder,
+          (
+            SyncPullRecordRow,
+            BaseReferences<
+              _$AppDatabase,
+              $SyncPullRecordsTable,
+              SyncPullRecordRow
+            >,
+          ),
+          SyncPullRecordRow,
+          PrefetchHooks Function()
+        > {
+  $$SyncPullRecordsTableTableManager(
+    _$AppDatabase db,
+    $SyncPullRecordsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncPullRecordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncPullRecordsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncPullRecordsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> organizationId = const Value.absent(),
+                Value<String> resourceType = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> payload = const Value.absent(),
+                Value<DateTime> cachedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncPullRecordsCompanion(
+                organizationId: organizationId,
+                resourceType: resourceType,
+                id: id,
+                payload: payload,
+                cachedAt: cachedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String organizationId,
+                required String resourceType,
+                required String id,
+                required String payload,
+                Value<DateTime> cachedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncPullRecordsCompanion.insert(
+                organizationId: organizationId,
+                resourceType: resourceType,
+                id: id,
+                payload: payload,
+                cachedAt: cachedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncPullRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncPullRecordsTable,
+      SyncPullRecordRow,
+      $$SyncPullRecordsTableFilterComposer,
+      $$SyncPullRecordsTableOrderingComposer,
+      $$SyncPullRecordsTableAnnotationComposer,
+      $$SyncPullRecordsTableCreateCompanionBuilder,
+      $$SyncPullRecordsTableUpdateCompanionBuilder,
+      (
+        SyncPullRecordRow,
+        BaseReferences<_$AppDatabase, $SyncPullRecordsTable, SyncPullRecordRow>,
+      ),
+      SyncPullRecordRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6554,4 +7143,6 @@ class $AppDatabaseManager {
       $$CachedRemittancesTableTableManager(_db, _db.cachedRemittances);
   $$CachedDunningRunsTableTableManager get cachedDunningRuns =>
       $$CachedDunningRunsTableTableManager(_db, _db.cachedDunningRuns);
+  $$SyncPullRecordsTableTableManager get syncPullRecords =>
+      $$SyncPullRecordsTableTableManager(_db, _db.syncPullRecords);
 }

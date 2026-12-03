@@ -281,7 +281,7 @@ as String,
 /// @nodoc
 mixin _$PortalLandlord {
 
- String get id; String get displayName; String get primaryPhone; String? get email; String get city; String get countryCode; PaymentMethod get payoutMethod;
+ String get id; String get displayName; String get primaryPhone; String? get email; bool get isDiaspora; PaymentMethod get payoutMethod;
 /// Create a copy of PortalLandlord
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -294,16 +294,16 @@ $PortalLandlordCopyWith<PortalLandlord> get copyWith => _$PortalLandlordCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PortalLandlord&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.primaryPhone, primaryPhone) || other.primaryPhone == primaryPhone)&&(identical(other.email, email) || other.email == email)&&(identical(other.city, city) || other.city == city)&&(identical(other.countryCode, countryCode) || other.countryCode == countryCode)&&(identical(other.payoutMethod, payoutMethod) || other.payoutMethod == payoutMethod));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PortalLandlord&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.primaryPhone, primaryPhone) || other.primaryPhone == primaryPhone)&&(identical(other.email, email) || other.email == email)&&(identical(other.isDiaspora, isDiaspora) || other.isDiaspora == isDiaspora)&&(identical(other.payoutMethod, payoutMethod) || other.payoutMethod == payoutMethod));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,displayName,primaryPhone,email,city,countryCode,payoutMethod);
+int get hashCode => Object.hash(runtimeType,id,displayName,primaryPhone,email,isDiaspora,payoutMethod);
 
 @override
 String toString() {
-  return 'PortalLandlord(id: $id, displayName: $displayName, primaryPhone: $primaryPhone, email: $email, city: $city, countryCode: $countryCode, payoutMethod: $payoutMethod)';
+  return 'PortalLandlord(id: $id, displayName: $displayName, primaryPhone: $primaryPhone, email: $email, isDiaspora: $isDiaspora, payoutMethod: $payoutMethod)';
 }
 
 
@@ -314,7 +314,7 @@ abstract mixin class $PortalLandlordCopyWith<$Res>  {
   factory $PortalLandlordCopyWith(PortalLandlord value, $Res Function(PortalLandlord) _then) = _$PortalLandlordCopyWithImpl;
 @useResult
 $Res call({
- String id, String displayName, String primaryPhone, String? email, String city, String countryCode, PaymentMethod payoutMethod
+ String id, String displayName, String primaryPhone, String? email, bool isDiaspora, PaymentMethod payoutMethod
 });
 
 
@@ -331,15 +331,14 @@ class _$PortalLandlordCopyWithImpl<$Res>
 
 /// Create a copy of PortalLandlord
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? displayName = null,Object? primaryPhone = null,Object? email = freezed,Object? city = null,Object? countryCode = null,Object? payoutMethod = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? displayName = null,Object? primaryPhone = null,Object? email = freezed,Object? isDiaspora = null,Object? payoutMethod = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,primaryPhone: null == primaryPhone ? _self.primaryPhone : primaryPhone // ignore: cast_nullable_to_non_nullable
 as String,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
-as String?,city: null == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
-as String,countryCode: null == countryCode ? _self.countryCode : countryCode // ignore: cast_nullable_to_non_nullable
-as String,payoutMethod: null == payoutMethod ? _self.payoutMethod : payoutMethod // ignore: cast_nullable_to_non_nullable
+as String?,isDiaspora: null == isDiaspora ? _self.isDiaspora : isDiaspora // ignore: cast_nullable_to_non_nullable
+as bool,payoutMethod: null == payoutMethod ? _self.payoutMethod : payoutMethod // ignore: cast_nullable_to_non_nullable
 as PaymentMethod,
   ));
 }
@@ -425,10 +424,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String displayName,  String primaryPhone,  String? email,  String city,  String countryCode,  PaymentMethod payoutMethod)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String displayName,  String primaryPhone,  String? email,  bool isDiaspora,  PaymentMethod payoutMethod)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PortalLandlord() when $default != null:
-return $default(_that.id,_that.displayName,_that.primaryPhone,_that.email,_that.city,_that.countryCode,_that.payoutMethod);case _:
+return $default(_that.id,_that.displayName,_that.primaryPhone,_that.email,_that.isDiaspora,_that.payoutMethod);case _:
   return orElse();
 
 }
@@ -446,10 +445,10 @@ return $default(_that.id,_that.displayName,_that.primaryPhone,_that.email,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String displayName,  String primaryPhone,  String? email,  String city,  String countryCode,  PaymentMethod payoutMethod)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String displayName,  String primaryPhone,  String? email,  bool isDiaspora,  PaymentMethod payoutMethod)  $default,) {final _that = this;
 switch (_that) {
 case _PortalLandlord():
-return $default(_that.id,_that.displayName,_that.primaryPhone,_that.email,_that.city,_that.countryCode,_that.payoutMethod);case _:
+return $default(_that.id,_that.displayName,_that.primaryPhone,_that.email,_that.isDiaspora,_that.payoutMethod);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -466,10 +465,10 @@ return $default(_that.id,_that.displayName,_that.primaryPhone,_that.email,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String displayName,  String primaryPhone,  String? email,  String city,  String countryCode,  PaymentMethod payoutMethod)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String displayName,  String primaryPhone,  String? email,  bool isDiaspora,  PaymentMethod payoutMethod)?  $default,) {final _that = this;
 switch (_that) {
 case _PortalLandlord() when $default != null:
-return $default(_that.id,_that.displayName,_that.primaryPhone,_that.email,_that.city,_that.countryCode,_that.payoutMethod);case _:
+return $default(_that.id,_that.displayName,_that.primaryPhone,_that.email,_that.isDiaspora,_that.payoutMethod);case _:
   return null;
 
 }
@@ -481,15 +480,14 @@ return $default(_that.id,_that.displayName,_that.primaryPhone,_that.email,_that.
 @JsonSerializable()
 
 class _PortalLandlord implements PortalLandlord {
-  const _PortalLandlord({required this.id, required this.displayName, required this.primaryPhone, this.email, required this.city, required this.countryCode, required this.payoutMethod});
+  const _PortalLandlord({required this.id, required this.displayName, required this.primaryPhone, this.email, required this.isDiaspora, required this.payoutMethod});
   factory _PortalLandlord.fromJson(Map<String, dynamic> json) => _$PortalLandlordFromJson(json);
 
 @override final  String id;
 @override final  String displayName;
 @override final  String primaryPhone;
 @override final  String? email;
-@override final  String city;
-@override final  String countryCode;
+@override final  bool isDiaspora;
 @override final  PaymentMethod payoutMethod;
 
 /// Create a copy of PortalLandlord
@@ -505,16 +503,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PortalLandlord&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.primaryPhone, primaryPhone) || other.primaryPhone == primaryPhone)&&(identical(other.email, email) || other.email == email)&&(identical(other.city, city) || other.city == city)&&(identical(other.countryCode, countryCode) || other.countryCode == countryCode)&&(identical(other.payoutMethod, payoutMethod) || other.payoutMethod == payoutMethod));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PortalLandlord&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.primaryPhone, primaryPhone) || other.primaryPhone == primaryPhone)&&(identical(other.email, email) || other.email == email)&&(identical(other.isDiaspora, isDiaspora) || other.isDiaspora == isDiaspora)&&(identical(other.payoutMethod, payoutMethod) || other.payoutMethod == payoutMethod));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,displayName,primaryPhone,email,city,countryCode,payoutMethod);
+int get hashCode => Object.hash(runtimeType,id,displayName,primaryPhone,email,isDiaspora,payoutMethod);
 
 @override
 String toString() {
-  return 'PortalLandlord(id: $id, displayName: $displayName, primaryPhone: $primaryPhone, email: $email, city: $city, countryCode: $countryCode, payoutMethod: $payoutMethod)';
+  return 'PortalLandlord(id: $id, displayName: $displayName, primaryPhone: $primaryPhone, email: $email, isDiaspora: $isDiaspora, payoutMethod: $payoutMethod)';
 }
 
 
@@ -525,7 +523,7 @@ abstract mixin class _$PortalLandlordCopyWith<$Res> implements $PortalLandlordCo
   factory _$PortalLandlordCopyWith(_PortalLandlord value, $Res Function(_PortalLandlord) _then) = __$PortalLandlordCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String displayName, String primaryPhone, String? email, String city, String countryCode, PaymentMethod payoutMethod
+ String id, String displayName, String primaryPhone, String? email, bool isDiaspora, PaymentMethod payoutMethod
 });
 
 
@@ -542,15 +540,14 @@ class __$PortalLandlordCopyWithImpl<$Res>
 
 /// Create a copy of PortalLandlord
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? displayName = null,Object? primaryPhone = null,Object? email = freezed,Object? city = null,Object? countryCode = null,Object? payoutMethod = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? displayName = null,Object? primaryPhone = null,Object? email = freezed,Object? isDiaspora = null,Object? payoutMethod = null,}) {
   return _then(_PortalLandlord(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,primaryPhone: null == primaryPhone ? _self.primaryPhone : primaryPhone // ignore: cast_nullable_to_non_nullable
 as String,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
-as String?,city: null == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
-as String,countryCode: null == countryCode ? _self.countryCode : countryCode // ignore: cast_nullable_to_non_nullable
-as String,payoutMethod: null == payoutMethod ? _self.payoutMethod : payoutMethod // ignore: cast_nullable_to_non_nullable
+as String?,isDiaspora: null == isDiaspora ? _self.isDiaspora : isDiaspora // ignore: cast_nullable_to_non_nullable
+as bool,payoutMethod: null == payoutMethod ? _self.payoutMethod : payoutMethod // ignore: cast_nullable_to_non_nullable
 as PaymentMethod,
   ));
 }

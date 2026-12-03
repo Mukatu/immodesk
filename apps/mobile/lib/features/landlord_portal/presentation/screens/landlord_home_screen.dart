@@ -8,7 +8,6 @@ import '../../domain/entities/owner_payout.dart';
 import '../../domain/entities/owner_statement_summary.dart';
 import '../../domain/entities/payment_method.dart';
 import '../../domain/entities/payout_status.dart';
-import '../../domain/entities/portal_profile.dart';
 import '../../domain/entities/statement_status.dart';
 import '../../domain/payout_delay_estimate.dart';
 import '../controllers/landlord_portal_lists_controllers.dart';

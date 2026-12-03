@@ -23,8 +23,7 @@ _PortalLandlord _$PortalLandlordFromJson(Map<String, dynamic> json) =>
       displayName: json['displayName'] as String,
       primaryPhone: json['primaryPhone'] as String,
       email: json['email'] as String?,
-      city: json['city'] as String,
-      countryCode: json['countryCode'] as String,
+      isDiaspora: json['isDiaspora'] as bool,
       payoutMethod: $enumDecode(_$PaymentMethodEnumMap, json['payoutMethod']),
     );
 
@@ -34,8 +33,7 @@ Map<String, dynamic> _$PortalLandlordToJson(_PortalLandlord instance) =>
       'displayName': instance.displayName,
       'primaryPhone': instance.primaryPhone,
       'email': instance.email,
-      'city': instance.city,
-      'countryCode': instance.countryCode,
+      'isDiaspora': instance.isDiaspora,
       'payoutMethod': _$PaymentMethodEnumMap[instance.payoutMethod]!,
     };
 

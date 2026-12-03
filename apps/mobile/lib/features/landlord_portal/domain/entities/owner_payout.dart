@@ -13,16 +13,11 @@ abstract class OwnerPayout with _$OwnerPayout {
   const factory OwnerPayout({
     required String id,
     required String reference,
-    String? statementId,
     required PayoutStatus status,
     required PaymentMethod method,
     required int amount,
-    @Default(0) int feeAmount,
     required int netAmount,
-    String? scheduledDate,
-    String? approvedAt,
     String? paidAt,
-    String? failureReason,
   }) = _OwnerPayout;
 
   factory OwnerPayout.fromJson(Map<String, dynamic> json) =>
@@ -31,13 +26,7 @@ abstract class OwnerPayout with _$OwnerPayout {
 
 /// Le reversement perçu le plus récent (par date de paiement, sinon par
 /// date planifiée), `null` si aucun.
-OwnerPayout? mostRecentPayout(List<OwnerPayout> payouts) {
-  if (payouts.isEmpty) return null;
-  final List<OwnerPayout> sorted = [...payouts]
-    ..sort((a, b) {
-      final String aKey = a.paidAt ?? a.scheduledDate ?? '';
-      final String bKey = b.paidAt ?? b.scheduledDate ?? '';
-      return bKey.compareTo(aKey);
-    });
-  return sorted.first;
-}
+/// Le serveur trie les reversements par `created_at` décroissant : le premier
+/// est le plus récent, y compris s'il est encore en attente (sans `paidAt`).
+OwnerPayout? mostRecentPayout(List<OwnerPayout> payouts) =>
+    payouts.isEmpty ? null : payouts.first;

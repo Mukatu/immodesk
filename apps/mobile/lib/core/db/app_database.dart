@@ -209,6 +209,27 @@ class CachedDunningRuns extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Miroir de la tournée téléchargée par `GET /v1/sync/pull` : une ligne par
+/// ressource, `payload` = vue allégée du serveur telle quelle (voir
+/// `SyncPullView`). Table distincte des caches des écrans en ligne
+/// (`Cached*`), dont les `payload` sont des entités complètes d'une autre
+/// forme : le pull ne les écrase jamais et les jointures (bail → lot,
+/// immeuble, locataire) se font à la lecture (`SyncPullSnapshot`).
+@DataClassName('SyncPullRecordRow')
+class SyncPullRecords extends Table {
+  TextColumn get organizationId => text()();
+
+  /// Clé de `changed` côté serveur (`leases`, `units`…), identique au
+  /// `resourceType` de `deleted`.
+  TextColumn get resourceType => text()();
+  TextColumn get id => text()();
+  TextColumn get payload => text()();
+  DateTimeColumn get cachedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {organizationId, resourceType, id};
+}
+
 /// Base locale Drift (SQLite), chiffrée par défaut (SQLCipher) depuis la
 /// phase 5 — voir `docs/api/phase5-contract.md` « Côté mobile » et
 /// `_openConnection` ci-dessous pour la génération/lecture de la clé.
@@ -224,6 +245,7 @@ class CachedDunningRuns extends Table {
     CachedCashReceipts,
     CachedRemittances,
     CachedDunningRuns,
+    SyncPullRecords,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -233,7 +255,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -260,6 +282,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 6) {
         await m.createTable(cachedDunningRuns);
+      }
+      if (from < 7) {
+        await m.createTable(syncPullRecords);
       }
     },
   );
@@ -543,7 +568,56 @@ class AppDatabase extends _$AppDatabase {
       await (delete(
         cachedDunningRuns,
       )..where((tbl) => tbl.organizationId.equals(organizationId))).go();
+      await (delete(
+        syncPullRecords,
+      )..where((tbl) => tbl.organizationId.equals(organizationId))).go();
     });
+  }
+
+  /// Pull complet (sans `since`) : remplace toute la tournée mise en cache
+  /// de l'organisation par l'état renvoyé.
+  Future<void> replaceSyncPullRecords(
+    String organizationId,
+    List<SyncPullRecordRow> rows,
+  ) async {
+    await transaction(() async {
+      await (delete(
+        syncPullRecords,
+      )..where((tbl) => tbl.organizationId.equals(organizationId))).go();
+      for (final SyncPullRecordRow row in rows) {
+        await into(syncPullRecords).insertOnConflictUpdate(row);
+      }
+    });
+  }
+
+  /// Pull incrémental : met à jour les seules lignes reçues et retire les
+  /// seules ressources listées dans `deleted` (`resourceType`, `id`), sans
+  /// toucher au reste de la tournée.
+  Future<void> applySyncPullDelta(
+    String organizationId, {
+    required List<SyncPullRecordRow> upserts,
+    required List<({String resourceType, String id})> deletions,
+  }) async {
+    await transaction(() async {
+      for (final SyncPullRecordRow row in upserts) {
+        await into(syncPullRecords).insertOnConflictUpdate(row);
+      }
+      for (final deletion in deletions) {
+        await (delete(syncPullRecords)..where(
+              (tbl) =>
+                  tbl.organizationId.equals(organizationId) &
+                  tbl.resourceType.equals(deletion.resourceType) &
+                  tbl.id.equals(deletion.id),
+            ))
+            .go();
+      }
+    });
+  }
+
+  Future<List<SyncPullRecordRow>> getSyncPullRecords(String organizationId) {
+    return (select(
+      syncPullRecords,
+    )..where((tbl) => tbl.organizationId.equals(organizationId))).get();
   }
 
   Future<String?> getSetting(String key) async {

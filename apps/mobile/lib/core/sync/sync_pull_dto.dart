@@ -1,13 +1,24 @@
-import '../../features/cash/domain/entities/cash_receipt_summary.dart';
-import '../../features/cash/domain/entities/remittance_summary.dart';
-import '../../features/collection/domain/entities/invoice_summary.dart';
-import '../../features/leases/domain/entities/lease_summary.dart';
-import '../../features/portfolio/domain/entities/property_summary.dart';
-import '../../features/portfolio/domain/entities/tenant.dart';
-import '../../features/portfolio/domain/entities/unit.dart';
+import 'sync_pull_finance_views.dart';
+import 'sync_pull_views.dart';
 
-/// Périmètre du démarcheur renvoyé par `GET /v1/sync/pull`
-/// (`docs/api/phase5-contract.md`).
+export 'sync_pull_finance_views.dart';
+export 'sync_pull_views.dart';
+
+/// Clés de ressource du pull, identiques aux clés de `changed` côté serveur
+/// et aux `resourceType` de `deleted` (`apps/api/.../sync-pull.service.ts`).
+abstract final class SyncPullResource {
+  static const String properties = 'properties';
+  static const String units = 'units';
+  static const String tenants = 'tenants';
+  static const String leases = 'leases';
+  static const String invoices = 'invoices';
+  static const String cashReceipts = 'cashReceipts';
+  static const String remittances = 'remittances';
+}
+
+/// Lignes modifiées renvoyées par `GET /v1/sync/pull` : vues allégées du
+/// serveur (`sync-pull-mapper.ts`), jamais les entités complètes des écrans
+/// en ligne. Les références entre ressources sont des identifiants à plat.
 class SyncPullChanged {
   const SyncPullChanged({
     this.properties = const [],
@@ -19,13 +30,13 @@ class SyncPullChanged {
     this.remittances = const [],
   });
 
-  final List<PropertySummary> properties;
-  final List<Unit> units;
-  final List<Tenant> tenants;
-  final List<LeaseSummary> leases;
-  final List<InvoiceSummary> invoices;
-  final List<CashReceiptSummary> cashReceipts;
-  final List<RemittanceSummary> remittances;
+  final List<SyncPropertyView> properties;
+  final List<SyncUnitView> units;
+  final List<SyncTenantView> tenants;
+  final List<SyncLeaseView> leases;
+  final List<SyncInvoiceView> invoices;
+  final List<SyncCashReceiptView> cashReceipts;
+  final List<SyncRemittanceView> remittances;
 
   factory SyncPullChanged.fromJson(Map<String, dynamic> json) {
     List<T> parse<T>(String key, T Function(Map<String, dynamic>) fromJson) {
@@ -36,19 +47,26 @@ class SyncPullChanged {
     }
 
     return SyncPullChanged(
-      properties: parse('properties', PropertySummary.fromJson),
-      units: parse('units', Unit.fromJson),
-      tenants: parse('tenants', Tenant.fromJson),
-      leases: parse('leases', LeaseSummary.fromJson),
-      invoices: parse('invoices', InvoiceSummary.fromJson),
-      cashReceipts: parse('cashReceipts', CashReceiptSummary.fromJson),
-      remittances: parse('remittances', RemittanceSummary.fromJson),
+      properties: parse(SyncPullResource.properties, SyncPropertyView.fromJson),
+      units: parse(SyncPullResource.units, SyncUnitView.fromJson),
+      tenants: parse(SyncPullResource.tenants, SyncTenantView.fromJson),
+      leases: parse(SyncPullResource.leases, SyncLeaseView.fromJson),
+      invoices: parse(SyncPullResource.invoices, SyncInvoiceView.fromJson),
+      cashReceipts: parse(
+        SyncPullResource.cashReceipts,
+        SyncCashReceiptView.fromJson,
+      ),
+      remittances: parse(
+        SyncPullResource.remittances,
+        SyncRemittanceView.fromJson,
+      ),
     );
   }
 }
 
 /// Une ligne de `deleted` : ressource sortie du périmètre ou supprimée
-/// logiquement côté serveur.
+/// logiquement côté serveur (aujourd'hui uniquement `leases`, et seulement
+/// pour un COLLECTOR en pull incrémental).
 class SyncDeletedRef {
   const SyncDeletedRef({required this.resourceType, required this.id});
 
@@ -63,7 +81,7 @@ class SyncDeletedRef {
   }
 }
 
-/// `SyncPullResult` du contrat de phase 5.
+/// `SyncPullResult` du serveur (`sync-pull-types.ts`).
 class SyncPullResult {
   const SyncPullResult({
     required this.serverTime,
@@ -87,7 +105,7 @@ class SyncPullResult {
       serverTime: json['serverTime'] as String? ?? '',
       nextCursor: json['nextCursor'] as String? ?? '',
       hasMore: json['hasMore'] as bool? ?? false,
-      retentionHours: json['retentionHours'] as int? ?? 72,
+      retentionHours: (json['retentionHours'] as num?)?.toInt() ?? 72,
       changed: SyncPullChanged.fromJson(
         json['changed'] as Map<String, dynamic>? ?? const {},
       ),

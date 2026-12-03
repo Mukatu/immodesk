@@ -53,6 +53,68 @@ const Map<String, dynamic> _unitJson = {
   'baseChargesAmount': 10000,
 };
 
+/// Réponse réelle de `GET /v1/properties/{id}` pour un immeuble créé depuis
+/// le web, champs facultatifs vides et sans lot : pas d'objet `landlord` à la
+/// racine (seulement `landlordId`), le bailleur est dans `summary`.
+const Map<String, dynamic> _realPropertyDetailJson = {
+  'id': 'prop-1',
+  'landlordId': 'landlord-1',
+  'code': null,
+  'name': 'Résidence Malonga',
+  'propertyType': 'HOUSE',
+  'addressLine': '12 avenue de la Paix',
+  'district': 'Bacongo',
+  'arrondissement': null,
+  'landmark': null,
+  'city': 'Brazzaville',
+  'countryCode': 'CG',
+  'latitude': null,
+  'longitude': null,
+  'landTitleReference': null,
+  'occupancyPermit': null,
+  'builtYear': null,
+  'totalAreaSqm': null,
+  'floorsCount': null,
+  'unitsCount': 0,
+  'hasWater': true,
+  'hasElectricity': true,
+  'hasBorehole': false,
+  'hasGenerator': false,
+  'hasSolarPanels': false,
+  'isFurnished': false,
+  'furniture': [],
+  'caretakerName': null,
+  'caretakerPhone': null,
+  'coverDocumentId': null,
+  'notes': null,
+  'createdAt': '2026-12-01T10:00:00.000Z',
+  'updatedAt': '2026-12-01T10:00:00.000Z',
+  'deletedAt': null,
+  'summary': {
+    'id': 'prop-1',
+    'code': null,
+    'name': 'Résidence Malonga',
+    'propertyType': 'HOUSE',
+    'district': 'Bacongo',
+    'city': 'Brazzaville',
+    'landlord': _landlordJson,
+    'occupancy': {
+      'unitsCount': 0,
+      'occupiedCount': 0,
+      'availableCount': 0,
+      'occupancyRateBps': 0,
+    },
+    'coverDocumentId': null,
+  },
+  'units': [],
+  'occupancy': {
+    'unitsCount': 0,
+    'occupiedCount': 0,
+    'availableCount': 0,
+    'occupancyRateBps': 0,
+  },
+};
+
 void main() {
   test('PropertySummary.fromJson lit le contrat de phase 1', () {
     final PropertySummary property = PropertySummary.fromJson(
@@ -81,17 +143,46 @@ void main() {
     'PropertyDetail.fromJson combine immeuble, bailleur, lots et occupation',
     () {
       final Map<String, dynamic> json = {
-        ..._propertySummaryJson,
-        'addressLine': '12 avenue de la Paix',
+        ..._realPropertyDetailJson,
         'units': [_unitJson],
+        'occupancy': _occupancyJson,
       };
       final PropertyDetail detail = PropertyDetail.fromJson(json);
       expect(detail.addressLine, '12 avenue de la Paix');
       expect(detail.units, hasLength(1));
       expect(detail.units.first.code, 'A01');
       expect(detail.occupancy.occupancyRateBps, 8000);
+      expect(detail.landlord.displayName, 'Jean Malonga');
     },
   );
+
+  test(
+    'PropertyDetail.fromJson lit la réponse réelle d un immeuble sans lot',
+    () {
+      final PropertyDetail detail = PropertyDetail.fromJson(
+        _realPropertyDetailJson,
+      );
+      expect(detail.landlord.id, 'landlord-1');
+      expect(detail.units, isEmpty);
+      expect(detail.occupancy.unitsCount, 0);
+      expect(detail.occupancy.occupancyRateBps, 0);
+      expect(detail.code, isNull);
+    },
+  );
+
+  test('PropertySummary.fromJson accepte un immeuble sans lot ni code', () {
+    final PropertySummary property = PropertySummary.fromJson({
+      ..._propertySummaryJson,
+      'code': null,
+      'occupancy': {
+        'unitsCount': 0,
+        'occupiedCount': 0,
+        'availableCount': 0,
+        'occupancyRateBps': 0,
+      },
+    });
+    expect(property.occupancy.summaryLabel, '0/0 lots occupés');
+  });
 
   test('UnitDetail.fromJson combine lot, immeuble et documents', () {
     final Map<String, dynamic> json = {

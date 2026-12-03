@@ -13,6 +13,9 @@ class CashRemoteDataSource {
 
   final Dio _dio;
 
+  /// Garde-fou contre une boucle de curseur (100 x 50 = 5 000 reçus).
+  static const int _maxPages = 50;
+
   Options _orgHeaders(String organizationId) =>
       Options(headers: <String, String>{'X-Organization-Id': organizationId});
 
@@ -35,19 +38,30 @@ class CashRemoteDataSource {
     String organizationId,
   ) async {
     try {
-      final Response<dynamic> response = await _dio.get<dynamic>(
-        '/cash-receipts',
-        queryParameters: const {'limit': 200},
-        options: _orgHeaders(organizationId),
-      );
-      final Map<String, dynamic> data = response.data as Map<String, dynamic>;
-      final List<dynamic> items = data['items'] as List<dynamic>? ?? const [];
-      return items
-          .map(
+      // Le serveur plafonne `limit` à 100 (au-delà : 422) : pages
+      // successives via `pageInfo.nextCursor`.
+      final List<CashReceiptSummary> receipts = [];
+      String? cursor;
+      for (int page = 0; page < _maxPages; page++) {
+        final Response<dynamic> response = await _dio.get<dynamic>(
+          '/cash-receipts',
+          queryParameters: <String, dynamic>{'limit': 100, 'cursor': ?cursor},
+          options: _orgHeaders(organizationId),
+        );
+        final Map<String, dynamic> data = response.data as Map<String, dynamic>;
+        final List<dynamic> items = data['items'] as List<dynamic>? ?? const [];
+        receipts.addAll(
+          items.map(
             (dynamic e) =>
                 CashReceiptSummary.fromJson(e as Map<String, dynamic>),
-          )
-          .toList();
+          ),
+        );
+        cursor =
+            (data['pageInfo'] as Map<String, dynamic>?)?['nextCursor']
+                as String?;
+        if (cursor == null) break;
+      }
+      return receipts;
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);
     }

@@ -6,11 +6,10 @@ import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/money_xaf_text.dart';
 import '../../domain/entities/receipt_summary.dart';
 import '../controllers/landlord_portal_lists_controllers.dart';
-import '../controllers/receipt_pdf_delivery_controller.dart';
-import '../controllers/statement_pdf_delivery_controller.dart';
 
 /// Liste des quittances liées aux baux des biens du bailleur, avec
-/// téléchargement (`GET /v1/portal/receipts`, lecture seule).
+/// consultation seule (`GET /v1/portal/receipts`) : le serveur n'expose aucune
+/// route portail pour télécharger le PDF d'une quittance.
 class LandlordReceiptsScreen extends ConsumerWidget {
   const LandlordReceiptsScreen({super.key});
 
@@ -48,33 +47,19 @@ class LandlordReceiptsScreen extends ConsumerWidget {
   }
 }
 
-class _ReceiptTile extends ConsumerWidget {
+class _ReceiptTile extends StatelessWidget {
   const _ReceiptTile({required this.receipt});
 
   final ReceiptSummary receipt;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final StatementPdfState state = ref.watch(
-      receiptPdfDeliveryControllerProvider(receipt.id),
-    );
-    final bool isBusy =
-        state.status == StatementPdfStatus.downloading ||
-        state.status == StatementPdfStatus.sharing;
-
+  Widget build(BuildContext context) {
     return Card(
       key: ValueKey('landlord-receipt-${receipt.id}'),
       child: ListTile(
         title: Text(receipt.receiptNumber),
-        subtitle: Text('${receipt.tenant.displayName} · ${receipt.unit.code}'),
+        subtitle: Text(receipt.issueDate),
         trailing: MoneyXafText(receipt.amount),
-        onTap: isBusy
-            ? null
-            : () => ref
-                  .read(
-                    receiptPdfDeliveryControllerProvider(receipt.id).notifier,
-                  )
-                  .downloadAndShare(receipt.downloadUrl),
       ),
     );
   }

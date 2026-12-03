@@ -6,6 +6,12 @@ import 'unit.dart';
 /// `PropertyDetail` du contrat de phase 1 : immeuble + bailleur + lots +
 /// occupation. Parsing manuel (pas de `json_serializable`) car le type
 /// combine plusieurs objets imbriqués de forme différente.
+///
+/// Réponse réelle de `GET /v1/properties/{id}` : champs plats de l'immeuble
+/// (`landlordId`, pas d'objet `landlord`), plus `summary` (un
+/// `PropertySummary` qui porte le bailleur), `units` et `occupancy`. Le
+/// bailleur est donc lu dans `summary.landlord` ; un objet `landlord` à la
+/// racine reste accepté en repli.
 class PropertyDetail {
   const PropertyDetail({
     required this.id,
@@ -32,6 +38,13 @@ class PropertyDetail {
   final Occupancy occupancy;
 
   factory PropertyDetail.fromJson(Map<String, dynamic> json) {
+    final Object? summary = json['summary'];
+    final Object? landlordJson =
+        json['landlord'] ??
+        (summary is Map<String, dynamic> ? summary['landlord'] : null);
+    if (landlordJson is! Map<String, dynamic>) {
+      throw const FormatException('Bailleur absent de la fiche immeuble');
+    }
     return PropertyDetail(
       id: json['id'] as String,
       code: json['code'] as String?,
@@ -40,9 +53,7 @@ class PropertyDetail {
       addressLine: json['addressLine'] as String? ?? '',
       district: json['district'] as String? ?? '',
       city: json['city'] as String? ?? '',
-      landlord: LandlordSummary.fromJson(
-        json['landlord'] as Map<String, dynamic>,
-      ),
+      landlord: LandlordSummary.fromJson(landlordJson),
       units: (json['units'] as List<dynamic>? ?? const [])
           .map((dynamic e) => Unit.fromJson(e as Map<String, dynamic>))
           .toList(),

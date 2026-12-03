@@ -173,6 +173,15 @@ void main() {
       expect(detail.rentRevisions, isEmpty);
     });
 
+    test('fromJson lit le locataire sous `primaryTenant` (réponse réelle)', () {
+      final Map<String, dynamic> json = Map<String, dynamic>.of(
+        _leaseSummaryJson,
+      );
+      json['primaryTenant'] = json.remove('tenant');
+      final LeaseDetail detail = LeaseDetail.fromJson(json);
+      expect(detail.tenant.id, isNotEmpty);
+    });
+
     test('toJson/fromJson est stable (utilisé pour le cache Drift)', () {
       final Map<String, dynamic> json = {
         ..._leaseSummaryJson,

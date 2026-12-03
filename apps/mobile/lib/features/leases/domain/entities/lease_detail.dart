@@ -66,7 +66,11 @@ class LeaseDetail {
       property: LeasePropertyRef.fromJson(
         json['property'] as Map<String, dynamic>,
       ),
-      tenant: LeaseTenantRef.fromJson(json['tenant'] as Map<String, dynamic>),
+      // L'API renvoie le locataire principal sous `primaryTenant` ; `tenant`
+      // est la clé de la sérialisation locale (cache Drift).
+      tenant: LeaseTenantRef.fromJson(
+        (json['primaryTenant'] ?? json['tenant']) as Map<String, dynamic>,
+      ),
       startDate: json['startDate'] as String,
       endDate: json['endDate'] as String?,
       rentAmount: json['rentAmount'] as int,

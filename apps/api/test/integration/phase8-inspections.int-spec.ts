@@ -3,7 +3,16 @@ import { api, startTestApp, stopTestApp, type TestContext } from './helpers';
 import { addMember, createAgency, dropOrganization, isoDate, type Agency } from './phase3-fixtures';
 import { seedLeases, type BulkPortfolio } from './phase3-fixtures';
 
-async function createDocument(ctx: TestContext, organizationId: string, kind = 'INSPECTION_PHOTO') {
+/**
+ * Pièce créée directement en base. `uploadedByUserId` : un démarcheur ne
+ * rattache que les pièces de terrain qu'il a lui-même téléversées.
+ */
+async function createDocument(
+  ctx: TestContext,
+  organizationId: string,
+  kind = 'INSPECTION_PHOTO',
+  uploadedByUserId: string | null = null,
+) {
   const id = uuidv7();
   await ctx.admin.documents.create({
     data: {
@@ -16,6 +25,7 @@ async function createDocument(ctx: TestContext, organizationId: string, kind = '
       file_name: 'photo.jpg',
       mime_type: 'image/jpeg',
       size_bytes: 2048n,
+      uploaded_by_user_id: uploadedByUserId,
     },
   });
   return id;
@@ -72,13 +82,39 @@ describe('Phase 8 — états des lieux, dépôt, maintenance', () => {
     const signWithoutPhoto = await api(ctx, 'POST', `/inspections/${inspectionId}/sign`, {
       ...org(collector.accessToken),
       body: {
-        tenantSignatureDocumentId: await createDocument(ctx, agency.organizationId, 'SIGNATURE'),
+        tenantSignatureDocumentId: await createDocument(
+          ctx,
+          agency.organizationId,
+          'SIGNATURE',
+          collector.userId,
+        ),
       },
     });
     expect(signWithoutPhoto.status).toBe(422);
     expect(signWithoutPhoto.body.code).toBe('INSPECTIONS.PHOTO_REQUIRED');
 
-    const photoDoc = await createDocument(ctx, agency.organizationId);
+    const photoDoc = await createDocument(
+      ctx,
+      agency.organizationId,
+      'INSPECTION_PHOTO',
+      collector.userId,
+    );
+    // Le démarcheur ne rattache ni la pièce d'un autre, ni une pièce sensible.
+    for (const [kind, uploader] of [
+      ['INSPECTION_PHOTO', manager.userId],
+      ['ID_DOCUMENT', collector.userId],
+    ] as const) {
+      const foreign = await createDocument(ctx, agency.organizationId, kind, uploader);
+      const refused = await api(
+        ctx,
+        'POST',
+        `/inspections/${inspectionId}/items/${poorItemId}/photos`,
+        { ...org(collector.accessToken), body: { documentId: foreign } },
+      );
+      expect(refused.status).toBe(403);
+      expect(refused.body.code).toBe('DOCUMENTS.ATTACHMENT_FORBIDDEN');
+    }
+
     const photo = await api(
       ctx,
       'POST',
@@ -90,7 +126,12 @@ describe('Phase 8 — états des lieux, dépôt, maintenance', () => {
     );
     expect(photo.status).toBe(201);
 
-    const signatureDoc = await createDocument(ctx, agency.organizationId, 'SIGNATURE');
+    const signatureDoc = await createDocument(
+      ctx,
+      agency.organizationId,
+      'SIGNATURE',
+      collector.userId,
+    );
     const signed = await api(ctx, 'POST', `/inspections/${inspectionId}/sign`, {
       ...org(collector.accessToken),
       body: { tenantSignatureDocumentId: signatureDoc, agentSignatureDocumentId: signatureDoc },

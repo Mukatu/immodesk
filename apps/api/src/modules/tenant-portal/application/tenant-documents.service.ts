@@ -11,7 +11,7 @@ import {
 /**
  * Téléversement de la preuve de virement par le locataire (contrat, § « Téléversement
  * de la preuve par le locataire ») : les routes du module `documents` sont
- * réservées au rôle `MANAGER` (`@Roles('MANAGER')` posé sur `DocumentsController`,
+ * réservées aux rôles d'organisation (`@Roles('MANAGER', 'COLLECTOR')` sur `DocumentsController`,
  * jamais touché ici), mais `DocumentsService` lui-même n'impose aucun rôle —
  * seul le contrôleur le fait. Ces deux routes jumelles appellent donc
  * directement `DocumentsService` (module `documents`, `@Global()`), sans
@@ -34,7 +34,8 @@ export class TenantDocumentsService {
     input: UploadUrlInput,
   ): Promise<{ uploadUrl: string; objectKey: string; expiresAt: string; maxSizeBytes: number }> {
     const lease = this.resolveLease(leases, input.relatedEntityType, input.relatedEntityId);
-    return this.documents.createUploadUrl(lease.organizationId, userId, input);
+    // Portail locataire : aucun rôle d'organisation, la règle est celle de `resolveLease`.
+    return this.documents.createUploadUrl(lease.organizationId, userId, input, null);
   }
 
   async register(
@@ -43,7 +44,7 @@ export class TenantDocumentsService {
     input: RegisterDocumentInput,
   ): Promise<DocumentView> {
     const lease = this.resolveLease(leases, input.relatedEntityType, input.relatedEntityId);
-    return this.documents.register(lease.organizationId, userId, input);
+    return this.documents.register(lease.organizationId, userId, input, null);
   }
 
   private resolveLease(

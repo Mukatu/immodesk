@@ -3414,7 +3414,7 @@
     },
     "/v1/documents/upload-url": {
       "post": {
-        "description": "Le fichier part directement du navigateur ou du téléphone vers le stockage objet : il ne transite jamais par l'API. Le `Content-Type` est signé — le client doit envoyer exactement le même en-tête. Aucune ligne n’est créée en base à cette étape.",
+        "description": "Le fichier part directement du navigateur ou du téléphone vers le stockage objet : il ne transite jamais par l'API. Le `Content-Type` est signé — le client doit envoyer exactement le même en-tête. Aucune ligne n’est créée en base à cette étape. Rôles : MANAGER et au-dessus sans restriction ; COLLECTOR limité aux pièces de terrain (`INSPECTION_PHOTO`, `SIGNATURE`, `MAINTENANCE_PHOTO` en image ; `TRANSFER_PROOF`, `OTHER` en image ou PDF), rattachées à un bail, un lot ou un objet de terrain de son périmètre — sinon 403 `DOCUMENTS.FORBIDDEN_FOR_ROLE`.",
         "operationId": "DocumentsController_createUploadUrl",
         "parameters": [
           {
@@ -3444,6 +3444,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UploadUrlResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "DOCUMENTS.FORBIDDEN_FOR_ROLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
                 }
               }
             }
@@ -3480,7 +3490,7 @@
     },
     "/v1/documents": {
       "post": {
-        "description": "L'API vérifie par un HEAD que l'objet existe réellement dans le stockage avant d'écrire la fiche : 409 `DOCUMENTS.OBJECT_MISSING` sinon. La taille retenue est celle constatée dans le stockage, pas celle annoncée.",
+        "description": "L'API vérifie par un HEAD que l'objet existe réellement dans le stockage avant d'écrire la fiche : 409 `DOCUMENTS.OBJECT_MISSING` sinon. La taille retenue est celle constatée dans le stockage, pas celle annoncée. Même politique de rôle que `/documents/upload-url` (COLLECTOR : pièces de terrain de son périmètre).",
         "operationId": "DocumentsController_register",
         "parameters": [
           {
@@ -3510,6 +3520,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DocumentDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "DOCUMENTS.FORBIDDEN_FOR_ROLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
                 }
               }
             }

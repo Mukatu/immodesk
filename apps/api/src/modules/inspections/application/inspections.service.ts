@@ -7,6 +7,7 @@ import { PrismaService, type TenantClient } from '../../../shared/prisma/prisma.
 import { readOperationalSettings } from '../../../shared/settings/operational-settings';
 import { audit, AuditService } from '../../audit/application/audit.service';
 import { AUDIT_OPERATIONS, toJsonState } from '../../audit/domain/audit-entry';
+import { assertDocumentsAttachable } from '../../documents/application/collector-document-scope';
 import { NumberingService } from '../../numbering/application/numbering.service';
 import { InspectionReportPipeline } from '../infrastructure/inspection-report.pipeline';
 import {
@@ -250,6 +251,7 @@ export class InspectionsService {
     return this.prisma.withTenant(organizationId, userId, async (tx) => {
       const inspection = await this.loadOrThrow(tx, inspectionId);
       assertNotLocked(inspection.status as InspectionStatus);
+      await assertDocumentsAttachable(tx, organizationId, userId, [input.documentId]);
       const id = newId();
       const photo = (await tx.inspection_photos.create({
         data: {
@@ -325,6 +327,10 @@ export class InspectionsService {
       if (['SIGNED', 'DISPUTED', 'CANCELLED'].includes(inspection.status)) {
         throw new DomainError('INSPECTIONS.LOCKED', { status: inspection.status });
       }
+      await assertDocumentsAttachable(tx, organizationId, actor.userId, [
+        input.tenantSignatureDocumentId,
+        input.agentSignatureDocumentId,
+      ]);
 
       const settings = await tx.organization_settings.findUnique({
         where: { organization_id: organizationId },

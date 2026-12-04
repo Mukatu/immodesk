@@ -126,11 +126,16 @@ export async function ensureOrgBankAccount(
   return id;
 }
 
-/** Enregistre un document de preuve (checksum donné) directement en base. */
+/**
+ * Enregistre un document de preuve (checksum donné) directement en base.
+ * `uploadedByUserId` : le démarcheur ne rattache que les pièces qu'il a
+ * lui-même téléversées (contrôle de rattachement du module documents).
+ */
 export async function createProofDocument(
   ctx: TestContext,
   organizationId: string,
   checksum: string,
+  uploadedByUserId: string | null = null,
 ): Promise<string> {
   const id = uuidv7();
   await ctx.admin.documents.create({
@@ -145,6 +150,7 @@ export async function createProofDocument(
       mime_type: 'image/jpeg',
       size_bytes: 10_240n,
       checksum_sha256: checksum,
+      uploaded_by_user_id: uploadedByUserId,
     },
   });
   return id;

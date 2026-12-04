@@ -7,6 +7,7 @@ import { normalizePhoneE164 } from '../../../shared/phone/e164';
 import { notifyManagers } from '../../../shared/notify/notify-managers';
 import { audit, AuditService } from '../../audit/application/audit.service';
 import { AUDIT_OPERATIONS, toJsonState } from '../../audit/domain/audit-entry';
+import { assertDocumentsAttachable } from '../../documents/application/collector-document-scope';
 import { MESSAGE_TEMPLATE_CODES } from '../../notifications/domain/template-codes';
 import { NOTIFICATION_ENQUEUER, type NotificationEnqueuer } from '../../notifications/domain/ports';
 import { NumberingService } from '../../numbering/application/numbering.service';
@@ -98,6 +99,7 @@ export class MomoDeclarationsService {
             operatorReference,
           });
         }
+        await assertDocumentsAttachable(tx, organizationId, reader.userId, [input.proofDocumentId]);
         const { number } = await this.numbering.nextNumber(
           tx,
           organizationId,

@@ -6,6 +6,7 @@ import { isUniqueViolation } from '../../../shared/prisma/sql-errors';
 import { notifyManagers } from '../../../shared/notify/notify-managers';
 import { audit, AuditService } from '../../audit/application/audit.service';
 import { AUDIT_OPERATIONS, toJsonState } from '../../audit/domain/audit-entry';
+import { assertDocumentsAttachable } from '../../documents/application/collector-document-scope';
 import { MESSAGE_TEMPLATE_CODES } from '../../notifications/domain/template-codes';
 import { NOTIFICATION_ENQUEUER, type NotificationEnqueuer } from '../../notifications/domain/ports';
 import { PaymentMethodsService } from '../../organizations/application/payment-methods.service';
@@ -71,6 +72,7 @@ export class BankTransferDeclarationsService {
     try {
       const view = await this.prisma.withTenant(organizationId, reader.userId, async (tx) => {
         await this.assertProofNotReused(tx, organizationId, input.proofDocumentId);
+        await assertDocumentsAttachable(tx, organizationId, reader.userId, [input.proofDocumentId]);
         const beneficiary = await tx.bank_accounts.findFirst({
           where: {
             id: input.beneficiaryBankAccountId,

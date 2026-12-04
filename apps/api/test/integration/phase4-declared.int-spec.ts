@@ -229,7 +229,12 @@ describe('Phase 4 — déclarations Mobile Money et virement', () => {
 
   describe('Virement déclaré', () => {
     it('cycle complet : SUBMITTED → APPROVED (confirmOnApproval par défaut) → paiement CONFIRMED', async () => {
-      const proofId = await createProofDocument(ctx, agency.organizationId, `checksum-${uuidv7()}`);
+      const proofId = await createProofDocument(
+        ctx,
+        agency.organizationId,
+        `checksum-${uuidv7()}`,
+        collector.userId,
+      );
       const declared = await api(ctx, 'POST', '/bank-transfer-declarations', {
         ...as(collector.accessToken),
         body: {
@@ -284,7 +289,12 @@ describe('Phase 4 — déclarations Mobile Money et virement', () => {
       );
       expect(patched.status).toBe(200);
 
-      const proofId = await createProofDocument(ctx, agency.organizationId, `checksum-${uuidv7()}`);
+      const proofId = await createProofDocument(
+        ctx,
+        agency.organizationId,
+        `checksum-${uuidv7()}`,
+        collector.userId,
+      );
       const declared = await api(ctx, 'POST', '/bank-transfer-declarations', {
         ...as(collector.accessToken),
         body: {
@@ -317,7 +327,12 @@ describe('Phase 4 — déclarations Mobile Money et virement', () => {
 
     it('la même preuve ne sert qu’une fois : 409 BANK.PROOF_ALREADY_USED', async () => {
       const checksum = `checksum-reused-${uuidv7()}`;
-      const proofId = await createProofDocument(ctx, agency.organizationId, checksum);
+      const proofId = await createProofDocument(
+        ctx,
+        agency.organizationId,
+        checksum,
+        collector.userId,
+      );
       const first = await api(ctx, 'POST', '/bank-transfer-declarations', {
         ...as(collector.accessToken),
         body: {
@@ -332,7 +347,12 @@ describe('Phase 4 — déclarations Mobile Money et virement', () => {
       });
       expect(first.status).toBe(201);
 
-      const secondProofId = await createProofDocument(ctx, agency.organizationId, checksum);
+      const secondProofId = await createProofDocument(
+        ctx,
+        agency.organizationId,
+        checksum,
+        collector.userId,
+      );
       const second = await api(ctx, 'POST', '/bank-transfer-declarations', {
         ...as(collector.accessToken),
         body: {
@@ -350,7 +370,12 @@ describe('Phase 4 — déclarations Mobile Money et virement', () => {
     });
 
     it('rejet : REJECTED, aucun paiement créé', async () => {
-      const proofId = await createProofDocument(ctx, agency.organizationId, `checksum-${uuidv7()}`);
+      const proofId = await createProofDocument(
+        ctx,
+        agency.organizationId,
+        `checksum-${uuidv7()}`,
+        collector.userId,
+      );
       const declared = await api(ctx, 'POST', '/bank-transfer-declarations', {
         ...as(collector.accessToken),
         body: {
@@ -378,7 +403,12 @@ describe('Phase 4 — déclarations Mobile Money et virement', () => {
     });
 
     it('montant validé différent sans motif : 422 BANK.APPROVED_AMOUNT_REASON_REQUIRED', async () => {
-      const proofId = await createProofDocument(ctx, agency.organizationId, `checksum-${uuidv7()}`);
+      const proofId = await createProofDocument(
+        ctx,
+        agency.organizationId,
+        `checksum-${uuidv7()}`,
+        collector.userId,
+      );
       const declared = await api(ctx, 'POST', '/bank-transfer-declarations', {
         ...as(collector.accessToken),
         body: {
@@ -416,7 +446,12 @@ describe('Phase 4 — déclarations Mobile Money et virement', () => {
     });
 
     it('retrait par le déclarant : CANCELLED', async () => {
-      const proofId = await createProofDocument(ctx, agency.organizationId, `checksum-${uuidv7()}`);
+      const proofId = await createProofDocument(
+        ctx,
+        agency.organizationId,
+        `checksum-${uuidv7()}`,
+        collector.userId,
+      );
       const declared = await api(ctx, 'POST', '/bank-transfer-declarations', {
         ...as(collector.accessToken),
         body: {

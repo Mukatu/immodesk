@@ -9,6 +9,7 @@ import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { isUniqueViolation } from '../../../shared/prisma/sql-errors';
 import { audit, AuditService } from '../../audit/application/audit.service';
 import { AUDIT_OPERATIONS, toJsonState } from '../../audit/domain/audit-entry';
+import { assertDocumentsAttachable } from '../../documents/application/collector-document-scope';
 import { computeReading, decimalToMilli, milliToDecimal, toMilli } from '../domain/meter-rules';
 import { toMeterReadingView, type MeterReadingRow } from './meter-views';
 
@@ -60,6 +61,7 @@ export class MeterReadingsService {
 
       const meter = await tx.meters.findFirst({ where: { id: meterId, is_active: true } });
       if (!meter) throw notFound('meters', meterId);
+      await assertDocumentsAttachable(tx, organizationId, userId, [input.photoDocumentId]);
 
       const readingDate = new Date(input.readingDate);
       const duplicate = await tx.meter_readings.findFirst({

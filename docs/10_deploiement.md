@@ -330,6 +330,60 @@ Précautions :
 - aucun conteneur d'un autre projet ne doit monter `/var/run/docker.sock` (Portainer,
   Watchtower, Dozzle…) : ce montage donne la lecture de tous les journaux, et bien plus.
 
+## 9 bis. Brancher WhatsApp (C1)
+
+À faire une fois le compte Meta Business et le numéro WhatsApp dédiés ouverts (C1). La
+recette peut alors envoyer les codes de connexion par WhatsApp ; le reste de la messagerie
+(quittances, relances) emprunte le même fournisseur.
+
+1. **Variables du `.env`** :
+
+   | Variable                   | Valeur                                                                                       |
+   | :------------------------- | :------------------------------------------------------------------------------------------- |
+   | `WHATSAPP_PROVIDER`        | `meta`                                                                                       |
+   | `WHATSAPP_PHONE_NUMBER_ID` | identifiant du numéro d'envoi (et non le numéro lui-même), page « Configuration de l'API »   |
+   | `WHATSAPP_ACCESS_TOKEN`    | jeton d'un **utilisateur système** permanent (un jeton temporaire expire en 24 h)            |
+   | `WHATSAPP_APP_SECRET`      | « clé secrète de l'application » Meta (Paramètres de l'application > Informations de base)   |
+   | `WHATSAPP_VERIFY_TOKEN`    | chaîne de votre choix, d'au moins 8 caractères, à recopier telle quelle dans Meta (étape 3)  |
+   | `WHATSAPP_API_VERSION`     | version de la Graph API : reprendre celle de l'exemple d'appel de « Configuration de l'API » |
+
+   `WHATSAPP_PHONE_NUMBER_ID` et `WHATSAPP_ACCESS_TOKEN` sont obligatoires avec `meta` :
+   sans eux, l'API refuse de démarrer. `WHATSAPP_APP_SECRET` sert à vérifier la signature
+   `X-Hub-Signature-256` de chaque webhook ; une valeur erronée fait rejeter tous les statuts.
+
+2. **Modèle de message indispensable** : dans le gestionnaire WhatsApp, créer le modèle
+   `otp_code_fr` (nom exact), catégorie **Authentification**, langue **français**, avec le
+   bouton **Copier le code** et une durée de validité du code de **5 minutes**. Sans lui
+   Meta refuse tout envoi de code. Les autres modèles (`receipt_ready_fr`,
+   `cash_receipt_fr`, `rent_due_reminder_fr`) servent aux quittances et aux relances ; ils
+   ne bloquent pas la connexion. Leur texte est celui de
+   `apps/api/src/modules/notifications/domain/template-catalog.ts` : toute modification
+   exige une nouvelle approbation.
+
+3. **Webhook** : dans la configuration WhatsApp de l'application Meta, renseigner
+   l'URL de rappel `https://<API_HOST>/v1/webhooks/whatsapp` et le jeton de vérification
+   (`WHATSAPP_VERIFY_TOKEN`), puis s'abonner au champ `messages`. Meta envoie une requête
+   GET de vérification : l'API doit déjà tourner avec le bon jeton (étape 4 d'abord si
+   besoin). Les statuts (envoyé, remis, lu, échec) arrivent par ce webhook.
+
+4. **Redémarrer** : modifier `.env`, puis lancer `/opt/immodesk/infra/deploy/deploy.sh`.
+
+5. **Tester** : demander un code depuis l'application avec un numéro disposant de WhatsApp.
+   Le code arrive dans WhatsApp, et `scripts/codes-otp.sh` n'affiche plus de ligne
+   `[WHATSAPP SIMULÉ]` pour ce message. En cas d'échec, lire
+   `docker compose logs immodesk-api` : une ligne `OTP non remis` donne les codes d'erreur
+   de Meta (jamais le code lui-même).
+
+Points à connaître :
+
+- `SMS_PROVIDER=fake` peut rester en recette : seul l'envoi par WhatsApp devient réel ;
+  un envoi SMS simulé s'écrit toujours dans le journal.
+- Pour un code de connexion, le repli SMS ne joue que si Meta refuse la demande tout de
+  suite. Si l'échec arrive plus tard par webhook (numéro sans WhatsApp), aucun SMS n'est
+  envoyé : un code ne peut pas être repris après coup. La personne doit redemander un code
+  en choisissant **SMS**.
+- Pour passer en production, voir le § 16.
+
 ## 10. Premier compte, organisation et démarcheurs
 
 Il n'existe pas de compte créé d'avance : le compte naît à la première connexion
@@ -584,7 +638,7 @@ Quand C1 (WhatsApp), E1 (passerelle SMS) et C4 (OpenPay) sont prêts :
 
 1. Dans `.env`, renseigner :
    - `DEPLOYMENT_ENV=production` ;
-   - `WHATSAPP_PROVIDER=meta`, avec ses identifiants ;
+   - `WHATSAPP_PROVIDER=meta`, avec ses identifiants (§ 9 bis) ;
    - `SMS_PROVIDER=android_gateway`, avec ses identifiants ;
    - `OPENPAY_API_KEY`.
 2. Changer les hôtes : `WEB_HOST=immodesk.watuneed.fr`, `API_HOST=api.immodesk.watuneed.fr`,

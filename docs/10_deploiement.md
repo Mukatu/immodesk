@@ -336,6 +336,27 @@ Précautions :
 recette peut alors envoyer les codes de connexion par WhatsApp ; le reste de la messagerie
 (quittances, relances) emprunte le même fournisseur.
 
+### Identifiants Meta de la recette
+
+| Élément                               | Valeur                                                                                        |
+| :------------------------------------ | :-------------------------------------------------------------------------------------------- |
+| Portefeuille business Meta            | Watuneed (`1776080963436503`), entreprise non vérifiée au 4 décembre 2026                     |
+| Application Meta                      | Watuneed Messagerie (`1013256927946761`), type Business, cas d'utilisation WhatsApp           |
+| Compte WhatsApp Business (WABA)       | Watuneed (`2060818634616001`)                                                                 |
+| Numéro d'envoi                        | +242 06 503 7778, nom affiché « Watuneed » (partagé par les applications Watuneed)            |
+| `WHATSAPP_PHONE_NUMBER_ID`            | `1531745466682863`                                                                            |
+| `WHATSAPP_API_VERSION`                | `v25.0`                                                                                       |
+| Utilisateur système (jeton permanent) | `immodesk-api` (`61597083635870`), accès total à l'application et au WABA                     |
+| Modèle de connexion                   | `otp_code_fr`, Authentification, langue `fr`, bouton « Copier le code », expiration 5 minutes |
+| URL du webhook                        | `https://api.staging.immodesk.watuneed.fr/v1/webhooks/whatsapp` (champ `messages`)            |
+
+**À savoir** :
+
+- Le compte « Test Messaging Account » (`1637533040919686`, numéro +1 555 653 8296) est créé d'office par Meta pour les essais ; il n'est pas utilisé.
+- Les secrets (`WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`) ne figurent jamais ici : ils sont dans le `.env` du serveur et dans le gestionnaire de mots de passe de l'exploitant.
+- Le site web déclaré dans le profil WhatsApp est provisoirement `https://staging.immodesk.watuneed.fr` (watuneed.fr affichait une page de parking refusée par Meta) ; à remplacer par `https://watuneed.fr` dès qu'il sera en ligne.
+- Un même numéro sert à plusieurs applications : un seul nom affiché, une réputation et un plafond d'envois communs ; préfixer les noms de modèles par produit pour les futurs modèles.
+
 1. **Variables du `.env`** :
 
    | Variable                   | Valeur                                                                                       |

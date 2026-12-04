@@ -60,3 +60,4 @@ Dernière mise à jour : 3 décembre 2026.
 | 10 septembre 2026 | Création du document après les décisions « open source d'abord », « WhatsApp d'abord » et « Mobile Money à deux modes ».  |
 | 25 novembre 2026  | Kit de déploiement de la recette (C2, C3) ; connexion du pilote possible sans C1 ni E1 (messagerie simulée, docs/10 § 9). |
 | 3 décembre 2026   | C1 en cours : procédure de branchement de WhatsApp en recette (docs/10 § 9 bis).                                          |
+| 4 décembre 2026   | C1 : application Meta, numéro et modèle otp_code_fr créés (docs/10 § 9 bis).                                              |

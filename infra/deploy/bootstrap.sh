@@ -6,7 +6,7 @@
 #      mises à jour, utilisateur deploy (clés SSH reprises de ubuntu, sans
 #      options), SSH par clé uniquement et sans root (vérifié par sshd -T),
 #      pare-feu ufw 22/80/443, fail2ban, mises à jour de sécurité
-#      automatiques, Docker, age, journaux limités à 7 jours, échange.
+#      automatiques, Docker, age, rclone, journaux limités à 7 jours, échange.
 #   2. après avoir vérifié « ssh deploy@... », depuis la session deploy :
 #                                          sudo bash bootstrap.sh --verrouiller ubuntu
 #      le compte ubuntu (sudo sans mot de passe, mot de passe envoyé par
@@ -46,7 +46,7 @@ DEPLOY_USER="${1:-deploy}"
 log "1. Mises à jour et paquets de base"
 apt-get update -q
 apt-get upgrade -y -q
-apt-get install -y -q ca-certificates curl git gnupg ufw fail2ban unattended-upgrades age
+apt-get install -y -q ca-certificates curl git gnupg ufw fail2ban unattended-upgrades age rclone
 
 log "2. Utilisateur $DEPLOY_USER"
 if ! id "$DEPLOY_USER" >/dev/null 2>&1; then
@@ -173,6 +173,8 @@ echo 'vm.swappiness=10' >/etc/sysctl.d/90-immodesk.conf
 install -d -m 755 -o "$DEPLOY_USER" -g "$DEPLOY_USER" /opt/immodesk
 # Sauvegardes : propriété de deploy, qui les écrit (minuteur) et les relit (restauration).
 install -d -m 700 -o "$DEPLOY_USER" -g "$DEPLOY_USER" /var/backups/immodesk
+# Réglages de la copie hors site (clé B2), communs aux projets : root seul.
+install -d -m 700 -o root -g root /etc/watuneed
 
 log "Terminé"
 echo "1. Ouvrir une NOUVELLE session et vérifier : ssh $DEPLOY_USER@<adresse du serveur>"

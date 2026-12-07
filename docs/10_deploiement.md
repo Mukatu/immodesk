@@ -608,19 +608,136 @@ journalctl -t immodesk-alerte -n 20                 # alertes passées
 ls -lh /var/backups/immodesk
 ```
 
-**Copie hors site, au moins chaque semaine.** Les sauvegardes du serveur protègent
-d'une erreur, pas de la perte du serveur. La sauvegarde quotidienne OVH du VPS-2 est un
-filet supplémentaire, chez le même fournisseur. Copier les fichiers chiffrés vers le
-poste, ou vers un second serveur, par SSH :
+### Copie hors site automatique (Backblaze B2)
+
+**Principe 3-2-1** : 3 copies, sur 2 supports, dont 1 hors site. Ici : l'original sur
+le VPS, la sauvegarde quotidienne OVH du VPS (même fournisseur, donc pas hors site),
+et la copie B2 chez un **autre fournisseur**. Les fichiers sont déjà chiffrés par age
+avant de quitter le serveur : B2 ne voit que des fichiers illisibles.
+
+**Pourquoi Backblaze B2, région UE** : autre fournisseur qu'OVH ; données chiffrées
+avant envoi ; elles restent dans l'UE (Amsterdam) ; 10 Go gratuits, puis environ
+6 $ par To et par mois. L'API est compatible S3, l'outil est `rclone` (libre,
+installé par `bootstrap.sh`).
+
+**Protection contre l'effacement.** Le serveur est le maillon le plus exposé : s'il
+est compromis, l'attaquant ne doit pas pouvoir détruire les copies. Le bucket est donc
+en **Object Lock**, mode conformité, rétention de 28 jours : personne, pas même le
+propriétaire du compte, ne peut supprimer ou modifier une copie avant 28 jours. Une
+règle de cycle de vie masque ensuite les fichiers à 28 jours et les supprime 1 jour
+après : chaque copie disparaît au plus tard **29 jours** après son envoi (contrainte
+d'Artisan : 30 jours au plus). Le script ne fait que `rclone copy` (jamais de `sync`
+ni de suppression) avec `--immutable`.
+
+**Ce que fait le script.** `hors-site.sh`, lancé en root toutes les 6 h par
+`watuneed-hors-site.timer`, parcourt chaque dossier `/var/backups/<projet>/` et copie
+vers `<bucket>/<projet>/` les seuls fichiers `*.age` de moins de 72 h (ni `*.partiel`,
+ni dossiers `.en-cours.*`). Un projet listé dans `HORS_SITE_DERNIER_SEULEMENT` n'envoie
+que son fichier le plus récent : c'est le cas d'Artisan, qui produit un dump toutes les
+15 minutes ; son **RPO hors site est donc de 6 heures**. Puis, pour chaque projet ayant
+un fichier local de moins de 26 h, il vérifie qu'un fichier distant de moins de 26 h
+existe, dans les deux modes. Sinon : sortie non nulle, alerte (journal, ntfy via
+`immodesk-alerte@`, et ntfy du script si `ALERT_NTFY_URL` est dans `hors-site.env`).
+
+#### Étapes à faire dans l'interface Backblaze (par vous)
+
+1. Créer un compte sur backblaze.com (offre B2 Cloud Storage). **Choisir la région
+   « EU Central » dès l'inscription** : elle est liée au compte et ne se change pas
+   ensuite (à vérifier dans l'interface : des régions UE peuvent aussi être proposées
+   à la création du bucket selon l'état actuel de l'offre).
+2. Créer un bucket **privé** nommé `watuneed-sauvegardes`, avec **Object Lock activé
+   à la création** (impossible à activer après coup sur un bucket existant, à vérifier).
+   Laisser le chiffrement côté serveur par défaut : inutile, mais sans effet gênant.
+3. Dans les réglages du bucket, définir la **rétention par défaut** de l'Object Lock :
+   mode **conformité**, **28 jours**.
+4. Définir la **règle de cycle de vie** (« Lifecycle Settings », options
+   personnalisées) : masquer le fichier après **28** jours, le supprimer **1** jour
+   après. Laisser le préfixe vide pour couvrir tous les projets. Vérifier que
+   l'interface accepte une règle de masquage inférieure ou égale à la rétention :
+   le masquage ne détruit rien, la suppression réelle a lieu après la fin du verrou.
+5. Créer une **clé d'application** (« App Keys ») limitée à ce bucket, avec lecture et
+   écriture, mais **sans** droit de suppression de fichiers ni de gestion des buckets
+   (les noms exacts des droits varient : à vérifier). Noter tout de suite
+   `keyID` et `applicationKey` : le secret n'est affiché qu'une fois.
+6. Relever le **point d'accès S3** du bucket (« Endpoint », de la forme
+   `s3.eu-central-00X.backblazeb2.com`, à recopier tel quel, le suffixe numérique
+   est à vérifier).
+
+Points à vérifier par vous, que je n'ai pas pu confirmer : l'emplacement exact de ces
+réglages dans l'interface, la possibilité de choisir EU Central à l'inscription, et
+le fait que la clé sans droit de suppression suffit à `rclone copy` avec
+`--s3-no-check-bucket` (sinon, ajouter le droit minimal que `rclone` réclame, sans
+jamais donner celui de supprimer des versions).
+
+#### Installation sur le serveur
+
+`bootstrap.sh` installe `rclone` et crée `/etc/watuneed` (root, 700). Sur un serveur
+déjà préparé : `sudo apt install rclone && sudo install -d -m 700 /etc/watuneed`.
+Depuis le clone du dépôt (`/opt/immodesk`) :
+
+```bash
+cd /opt/immodesk/infra/deploy
+# Le script tourne en root : l'installer hors du dépôt, en root, pour que l'utilisateur
+# deploy ne puisse pas le modifier.
+sudo install -m 755 -o root -g root scripts/hors-site.sh /usr/local/sbin/watuneed-hors-site
+sudo install -m 600 -o root -g root hors-site.env.example /etc/watuneed/hors-site.env
+sudoedit /etc/watuneed/hors-site.env     # endpoint, bucket, keyID, applicationKey
+sudo cp systemd/watuneed-hors-site.service systemd/watuneed-hors-site.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl start watuneed-hors-site.service    # premier lancement, à la main
+sudo systemctl enable --now watuneed-hors-site.timer
+```
+
+Après une mise à jour du script dans le dépôt, refaire le `install` de la première
+ligne. Les unités sont copiées avec `immodesk-alerte@.service` déjà en place (§ 15).
+
+**Vérifier :**
+
+```bash
+systemctl status watuneed-hors-site.service           # dernier résultat
+journalctl -u watuneed-hors-site -n 40                # « ok » par projet attendu
+systemctl list-timers watuneed-hors-site.timer
+sudo /usr/local/sbin/watuneed-hors-site --lister immodesk
+```
+
+Dans l'interface B2, les fichiers apparaissent sous `immodesk/` avec une date de
+verrou à 28 jours. Si le durcissement systemd gêne `rclone` sur ce serveur, le
+message est dans le journal : alléger `ProtectSystem` ou `PrivateDevices` plutôt que
+désactiver la copie (non testé sur le VPS à la rédaction de ce texte).
+
+**Autres projets (Artisan, Copilot).** Rien à faire de plus que d'écrire leurs
+sauvegardes chiffrées par age dans `/var/backups/<projet>/<projet>-*.age`. Le nom du
+dossier devient le préfixe dans le bucket ; il doit contenir seulement minuscules,
+chiffres, `-` et `_`. Pour n'envoyer que le dernier fichier d'un projet qui écrit très
+souvent, l'ajouter à `HORS_SITE_DERNIER_SEULEMENT`.
+
+**Rapatrier une copie.** Les fichiers d'un jour (date lue dans le nom du fichier, au
+format `AAAAMMJJ`) sont rapatriés, toujours chiffrés, vers un dossier local :
+
+```bash
+sudo /usr/local/sbin/watuneed-hors-site --lister immodesk
+sudo /usr/local/sbin/watuneed-hors-site --recuperer immodesk 20261207 ~/retour-b2
+```
+
+Puis les passer à `restore.sh --cle` (voir « Restauration » ci-dessous), ou les
+déchiffrer à la main avec la clé privée gardée hors serveur :
+`age -d -i immodesk-sauvegardes.key -o db.pgdump immodesk-db-….pgdump.age`.
+Depuis un poste sans accès au serveur, les mêmes fichiers se téléchargent par
+l'interface B2 ou par `rclone` avec la clé d'application.
+
+**Test de restauration, chaque mois.** Rapatrier un jour récent depuis B2, le
+déchiffrer, puis lancer `pg_restore --list` sur la base et `tar -tzf` sur l'archive
+(ou, mieux, restaurer sur la pile locale du § 13). Une copie jamais relue n'est pas
+une sauvegarde. Noter la date du test.
+
+**Copie manuelle par `scp` : facultative** (troisième copie, sur le poste), à faire
+à l'occasion ou avant une opération risquée :
 
 ```powershell
 scp deploy@ADRESSE_IPV4:/var/backups/immodesk/*.age C:\Sauvegardes\immodesk\
 ```
 
-Depuis Linux ou WSL, `rsync` ne copie que les nouveaux fichiers :
-`rsync -av -e ssh deploy@ADRESSE_IPV4:/var/backups/immodesk/ ~/sauvegardes-immodesk/`.
-
-Ces fichiers restent chiffrés une fois copiés. Ne jamais les déchiffrer sur un poste
+Les fichiers restent chiffrés une fois copiés. Ne jamais les déchiffrer sur un poste
 partagé.
 
 **Restauration.** La clé privée age doit être déposée **temporairement** sur le
@@ -682,8 +799,11 @@ Quand C1 (WhatsApp), E1 (passerelle SMS) et C4 (OpenPay) sont prêts :
     `deploy.sh` (garage-init crée la clé et ses droits), puis supprimer l'ancienne :
     `docker compose exec immodesk-garage /garage key delete --yes ANCIENNE_CLE`.
     Garder l'ancienne valeur avec un nouveau secret fait échouer `garage-init`, exprès.
-- **Copie hors site automatique** : la copie est manuelle (§ 15) et reste à automatiser
-  vers un second fournisseur.
+- **Copie hors site automatique** (§ 15) : scripts et unités prêts ; reste à créer le
+  compte et le bucket Backblaze B2 (Object Lock, rétention, cycle de vie, clé limitée),
+  à installer sur le VPS, puis à vérifier les points marqués « à vérifier » du § 15
+  (réglages de l'interface B2, droits minimaux de la clé, durcissement systemd avec
+  `rclone`). Le premier test de restauration depuis B2 reste à faire.
 - **Limite d'OTP par IP côté web** : les demandes de code faites depuis le web passent
   par le serveur Next, que l'API voit comme une seule adresse. La limite par IP
   (20 par heure) est donc commune à toutes les connexions web. Sans effet au pilote, à

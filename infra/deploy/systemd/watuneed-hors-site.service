@@ -1,0 +1,34 @@
+[Unit]
+Description=Copie hors site des sauvegardes chiffrées (Backblaze B2, tous projets)
+Wants=network-online.target
+After=network-online.target
+# En cas d'échec : ligne d'erreur dans le journal système et notification
+# ntfy si ALERT_NTFY_URL est renseignée dans le .env d'Immodesk
+# (docs/10_deploiement.md § 15). Le script alerte aussi lui-même si
+# ALERT_NTFY_URL figure dans /etc/watuneed/hors-site.env.
+OnFailure=immodesk-alerte@%n.service
+
+[Service]
+Type=oneshot
+# Root : il lit les dossiers /var/backups/<projet> de plusieurs projets, chacun
+# propriété d'un utilisateur différent. Le script est installé en root dans
+# /usr/local/sbin (docs/10 § 15) : un utilisateur non root ne peut pas le modifier.
+ExecStart=/usr/local/sbin/watuneed-hors-site
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=2h
+# Durcissement : lecture seule partout, sauf /tmp privé ; sauvegardes en
+# lecture seule, rclone n'écrit rien sur disque (pas de rclone.conf).
+ProtectSystem=strict
+ReadOnlyPaths=/var/backups
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

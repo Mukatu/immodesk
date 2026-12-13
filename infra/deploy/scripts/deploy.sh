@@ -28,6 +28,9 @@ echo "== Construction de l'API et du web"
 compose build "${build_args[@]}"
 
 echo "== Démarrage (migrations et rôles d'abord)"
+# La sauvegarde préalable suspend Garage : attendre qu'il soit de nouveau
+# « healthy », sinon `up` s'arrête avant de démarrer Caddy (sites coupés).
+wait_healthy immodesk-garage
 compose up -d --remove-orphans
 
 echo "== Résultat des tâches ponctuelles"

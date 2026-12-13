@@ -24,6 +24,23 @@ require_env_file() {
   fi
 }
 
+# Attend qu'un service soit « healthy » (contrôle de santé Docker), 180 s au plus.
+# Après une suspension (backup.sh suspend Garage pendant l'archive), Docker
+# garde l'état « unhealthy » jusqu'au contrôle réussi suivant : `compose up`
+# lancé à cet instant refuse alors de démarrer les services qui en dépendent.
+wait_healthy() {
+  local service="$1" id status i
+  id="$(compose ps -q "$service")"
+  [[ -n "$id" ]] || return 0
+  for ((i = 0; i < 90; i++)); do
+    status="$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$id")"
+    [[ "$status" == healthy || "$status" == none ]] && return 0
+    sleep 2
+  done
+  echo "$service toujours « $status » après 180 s." >&2
+  return 1
+}
+
 # Valeur d'une variable du fichier .env (sans l'exécuter comme du shell).
 env_value() {
   grep -E "^$1=" "$DEPLOY_DIR/.env" 2>/dev/null | tail -n 1 | cut -d= -f2- || true

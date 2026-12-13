@@ -28,6 +28,8 @@
 #                 règle normale (tous les *.age de moins de MAX_AGE).
 # HORS_SITE_EXCLURE : entrées « projet:motif » ; ces fichiers ne partent jamais
 # (l'exclusion prime sur tout). Ex. artisan:artisan-complete-*
+# HORS_SITE_FRAICHEUR : entrées « projet:motif » ; le contrôle de fraîcheur du
+# projet porte sur ces motifs. Ex. artisan:artisan-base-*.age
 set -euo pipefail
 
 HORS_SITE_ENV="${HORS_SITE_ENV:-/etc/watuneed/hors-site.env}"
@@ -62,6 +64,7 @@ sans_guillemets() {
 }
 dernier_seulement="$(sans_guillemets "$(env_value HORS_SITE_DERNIER_SEULEMENT)")"
 exclure="$(sans_guillemets "$(env_value HORS_SITE_EXCLURE)")"
+fraicheur="$(sans_guillemets "$(env_value HORS_SITE_FRAICHEUR)")"
 for v in endpoint bucket key_id key_secret; do
   [[ -n "${!v}" ]] || die "réglage $v manquant dans $HORS_SITE_ENV (voir hors-site.env.example)."
 done
@@ -91,7 +94,7 @@ alerte() {
 projet_valide() { [[ "$1" =~ ^[a-z0-9][a-z0-9_-]*$ ]]; }
 
 # Règles par projet, lues dans les deux réglages (projet:motif).
-declare -A dernier_entier=() dernier_motifs=() exclure_motifs=()
+declare -A dernier_entier=() dernier_motifs=() exclure_motifs=() fraicheur_motifs=()
 
 # analyser_regles <réglage> <liste> <motif_obligatoire 0|1> <tableau cible>
 analyser_regles() {
@@ -109,15 +112,16 @@ analyser_regles() {
     motif="${e#*:}"
     [[ -n "$motif" ]] || die "$reglage : motif vide dans « $e »."
     [[ "$motif" != */* ]] || die "$reglage : le motif de « $e » est un nom de fichier, pas de « / »."
-    if [[ "$cible" == exclure ]]; then
-      exclure_motifs[$projet]+=" $motif"
-    else
-      dernier_motifs[$projet]+=" $motif"
-    fi
+    case "$cible" in
+      exclure) exclure_motifs[$projet]+=" $motif" ;;
+      fraicheur) fraicheur_motifs[$projet]+=" $motif" ;;
+      *) dernier_motifs[$projet]+=" $motif" ;;
+    esac
   done
 }
 analyser_regles HORS_SITE_DERNIER_SEULEMENT "$dernier_seulement" 0 dernier
 analyser_regles HORS_SITE_EXCLURE "$exclure" 1 exclure
+analyser_regles HORS_SITE_FRAICHEUR "$fraicheur" 1 fraicheur
 
 case "${1:-}" in
   --lister)
@@ -210,7 +214,30 @@ done
 # exclus), la même doit exister en B2. Un projet sans sauvegarde récente n'est
 # pas jugé ici : son propre minuteur d'écriture est en cause, pas la copie.
 echo "== Contrôle de fraîcheur (moins de ${FRAICHEUR_H} h)"
+# HORS_SITE_FRAICHEUR=projet:motif : pour ce projet, le contrôle porte sur
+# chaque motif (un fichier du motif de moins de FRAICHEUR_H heures en local
+# doit exister en B2), et non sur n'importe quel fichier du projet.
+controle_motif() {
+  local nom="$1" m="$2" liste
+  if [[ -z "$(find "$BACKUPS_ROOT/$nom" -maxdepth 1 -type f -name "$m" -mmin -$((FRAICHEUR_H * 60)) -print -quit)" ]]; then
+    echo "$nom ($m) : aucune sauvegarde locale récente, non contrôlé."
+    return 0
+  fi
+  liste="$(rclone lsf --files-only --filter "+ $m" --filter '- *' --max-depth 1 \
+    --max-age "${FRAICHEUR_H}h" "horssite:$bucket/$nom/")" || liste=""
+  if [[ -z "$liste" ]]; then
+    echo "$nom ($m) : AUCUNE copie hors site de moins de ${FRAICHEUR_H} h." >&2
+    echec=1
+  else
+    echo "$nom ($m) : ok."
+  fi
+}
 for nom in "${projets[@]}"; do
+  if [[ -n "${fraicheur_motifs[$nom]:-}" ]]; then
+    read -ra motifs_fraicheur <<<"${fraicheur_motifs[$nom]}"
+    for m in "${motifs_fraicheur[@]}"; do controle_motif "$nom" "$m"; done
+    continue
+  fi
   read -ra motifs_exclure <<<"${exclus_projet[$nom]:-}"
   args_local=(-maxdepth 1 -type f -name '*.age' -mmin -$((FRAICHEUR_H * 60)))
   filtres_exclus=(--filter '- .en-cours.*/**')

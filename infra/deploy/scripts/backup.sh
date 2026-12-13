@@ -47,6 +47,9 @@ compose run --rm --no-deps -T garage-archive 'tar -C /garage -czf - meta data' \
   >"$work/objets.tar.gz"
 compose unpause immodesk-garage >/dev/null
 garage_paused=0
+# Garage reprend tout de suite, mais son état de santé reste « unhealthy »
+# jusqu'au contrôle suivant : ne rendre la main qu'une fois Garage « healthy ».
+wait_healthy immodesk-garage || echo "Attention : Garage pas encore « healthy », sauvegarde poursuivie." >&2
 tar -tzf - <"$work/objets.tar.gz" >/dev/null
 
 echo "== Chiffrement"

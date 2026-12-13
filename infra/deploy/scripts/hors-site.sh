@@ -20,9 +20,14 @@
 # défini par variables d'environnement. Variables : HORS_SITE_ENV (fichier de
 # réglages), BACKUPS_ROOT (défaut /var/backups), MAX_AGE (défaut 72h),
 # FRAICHEUR_H (défaut 26).
-# HORS_SITE_DERNIER_SEULEMENT (dans le fichier de réglages) : liste de projets,
-# séparés par des espaces, dont seul le fichier *.age le plus récent est copié à
-# chaque passage (ex. artisan, qui écrit un dump toutes les 15 minutes).
+# HORS_SITE_DERNIER_SEULEMENT (dans le fichier de réglages) : entrées séparées
+# par des espaces, « projet » ou « projet:motif » (motif = glob de NOM de fichier).
+#   projet        seul le fichier *.age le plus récent du projet est copié ;
+#   projet:motif  parmi les fichiers qui correspondent au motif, seul le plus
+#                 récent est copié ; les autres fichiers du projet suivent la
+#                 règle normale (tous les *.age de moins de MAX_AGE).
+# HORS_SITE_EXCLURE : entrées « projet:motif » ; ces fichiers ne partent jamais
+# (l'exclusion prime sur tout). Ex. artisan:artisan-complete-*
 set -euo pipefail
 
 HORS_SITE_ENV="${HORS_SITE_ENV:-/etc/watuneed/hors-site.env}"
@@ -48,7 +53,15 @@ bucket="$(env_value HORS_SITE_BUCKET)"
 key_id="$(env_value HORS_SITE_KEY_ID)"
 key_secret="$(env_value HORS_SITE_KEY_SECRET)"
 ntfy_url="$(env_value ALERT_NTFY_URL)"
-dernier_seulement=" $(env_value HORS_SITE_DERNIER_SEULEMENT) "
+# Le fichier est lu par grep/cut, pas sourcé : les guillemets entourant la
+# valeur sont conservés, on les retire pour les deux listes de règles.
+sans_guillemets() {
+  local v="$1"
+  v="${v%\"}"; v="${v#\"}"; v="${v%\'}"; v="${v#\'}"
+  printf '%s' "$v"
+}
+dernier_seulement="$(sans_guillemets "$(env_value HORS_SITE_DERNIER_SEULEMENT)")"
+exclure="$(sans_guillemets "$(env_value HORS_SITE_EXCLURE)")"
 for v in endpoint bucket key_id key_secret; do
   [[ -n "${!v}" ]] || die "réglage $v manquant dans $HORS_SITE_ENV (voir hors-site.env.example)."
 done
@@ -76,6 +89,35 @@ alerte() {
 
 # Nom de projet sûr : il devient un préfixe du bucket.
 projet_valide() { [[ "$1" =~ ^[a-z0-9][a-z0-9_-]*$ ]]; }
+
+# Règles par projet, lues dans les deux réglages (projet:motif).
+declare -A dernier_entier=() dernier_motifs=() exclure_motifs=()
+
+# analyser_regles <réglage> <liste> <motif_obligatoire 0|1> <tableau cible>
+analyser_regles() {
+  local reglage="$1" liste="$2" obligatoire="$3" cible="$4" e projet motif
+  local -a items
+  read -ra items <<<"$liste"
+  for e in ${items[@]+"${items[@]}"}; do
+    projet="${e%%:*}"
+    projet_valide "$projet" || die "$reglage : nom de projet invalide dans « $e »."
+    if [[ "$e" != *:* ]]; then
+      [[ "$obligatoire" -eq 0 ]] || die "$reglage : « $e » doit être de la forme projet:motif."
+      dernier_entier[$projet]=1
+      continue
+    fi
+    motif="${e#*:}"
+    [[ -n "$motif" ]] || die "$reglage : motif vide dans « $e »."
+    [[ "$motif" != */* ]] || die "$reglage : le motif de « $e » est un nom de fichier, pas de « / »."
+    if [[ "$cible" == exclure ]]; then
+      exclure_motifs[$projet]+=" $motif"
+    else
+      dernier_motifs[$projet]+=" $motif"
+    fi
+  done
+}
+analyser_regles HORS_SITE_DERNIER_SEULEMENT "$dernier_seulement" 0 dernier
+analyser_regles HORS_SITE_EXCLURE "$exclure" 1 exclure
 
 case "${1:-}" in
   --lister)
@@ -106,6 +148,26 @@ esac
 
 echec=0
 projets=()
+# Plus récent fichier *.age d'un dossier (hors *.partiel et exclus), éventuellement
+# limité à un motif : dernier_local <dossier> <motif|''> <exclusions...>
+dernier_local() {
+  local dir="$1" motif="$2" args=(-maxdepth 1 -type f -name '*.age') m
+  shift 2
+  [[ -z "$motif" ]] || args+=(-name "$motif")
+  for m in "$@"; do args+=(! -name "$m"); done
+  find "$dir" "${args[@]}" -printf '%T@ %f\n' | sort -n | tail -n 1 | cut -d' ' -f2-
+}
+envoyer_dernier() {
+  local nom="$1" dir="$2" dernier="$3" libelle="$4"
+  if [[ -z "$dernier" ]]; then
+    echo "$nom : aucun fichier $libelle, rien à copier."
+  elif ! rclone copyto --immutable --s3-no-check-bucket \
+    "$dir$dernier" "horssite:$bucket/$nom/$dernier"; then
+    echo "Échec de la copie de $nom." >&2
+    echec=1
+  fi
+}
+declare -A exclus_projet=()
 echo "== Copie vers $bucket (conservation ${MAX_AGE} au plus par passage)"
 for dir in "$BACKUPS_ROOT"/*/; do
   [[ -d "$dir" ]] || continue
@@ -113,36 +175,55 @@ for dir in "$BACKUPS_ROOT"/*/; do
   projet_valide "$nom" || { echo "Dossier ignoré : $nom"; continue; }
   projets+=("$nom")
   echo "-- $nom"
+  entier="${dernier_entier[$nom]:-}"
+  read -ra motifs_dernier <<<"${dernier_motifs[$nom]:-}"
+  read -ra motifs_exclure <<<"${exclure_motifs[$nom]:-}"
+  exclus_projet[$nom]="${exclure_motifs[$nom]:-}"
+  # Filtres rclone : la première règle qui correspond l'emporte. Les exclusions
+  # et les motifs « dernier seulement » passent donc AVANT « + *.age ».
+  filtres_exclus=(--filter '- .en-cours.*/**')
+  for m in ${motifs_exclure[@]+"${motifs_exclure[@]}"}; do filtres_exclus+=(--filter "- $m"); done
+  filtres_copie=("${filtres_exclus[@]}")
+  if [[ -z "$entier" ]]; then
+    for m in ${motifs_dernier[@]+"${motifs_dernier[@]}"}; do filtres_copie+=(--filter "- $m"); done
+  fi
+  filtres_copie+=(--filter '+ *.age' --filter '- *' --max-depth 1)
   # copy seul : jamais de sync ni de suppression, côté local comme distant.
-  if [[ "$dernier_seulement" == *" $nom "* ]]; then
-    # Mode « dernier fichier » : le plus récent seulement (hors *.partiel).
-    dernier="$(find "$dir" -maxdepth 1 -type f -name '*.age' -printf '%T@ %f\n' \
-      | sort -n | tail -n 1 | cut -d' ' -f2-)"
-    if [[ -z "$dernier" ]]; then
-      echo "$nom : aucun fichier .age, rien à copier."
-    elif ! rclone copyto --immutable --s3-no-check-bucket \
-      "$dir$dernier" "horssite:$bucket/$nom/$dernier"; then
-      echo "Échec de la copie de $nom." >&2
-      echec=1
-    fi
-  elif ! rclone copy "${filters[@]}" --immutable --max-age "$MAX_AGE" --s3-no-check-bucket \
+  if [[ -n "$entier" ]]; then
+    # Mode « dernier fichier » : le plus récent seulement (hors *.partiel, exclus).
+    envoyer_dernier "$nom" "$dir" \
+      "$(dernier_local "$dir" '' ${motifs_exclure[@]+"${motifs_exclure[@]}"})" ".age"
+    continue
+  fi
+  if ! rclone copy "${filtres_copie[@]}" --immutable --max-age "$MAX_AGE" --s3-no-check-bucket \
     "$dir" "horssite:$bucket/$nom/"; then
     echo "Échec de la copie de $nom." >&2
     echec=1
   fi
+  for m in ${motifs_dernier[@]+"${motifs_dernier[@]}"}; do
+    envoyer_dernier "$nom" "$dir" \
+      "$(dernier_local "$dir" "$m" ${motifs_exclure[@]+"${motifs_exclure[@]}"})" "$m"
+  done
 done
 
-# Fraîcheur : si un projet a une sauvegarde récente en local, la même doit
-# exister en B2. Un projet sans sauvegarde récente n'est pas jugé ici : son
-# propre minuteur d'écriture est en cause, pas la copie.
+# Fraîcheur : si un projet a une sauvegarde récente en local (hors fichiers
+# exclus), la même doit exister en B2. Un projet sans sauvegarde récente n'est
+# pas jugé ici : son propre minuteur d'écriture est en cause, pas la copie.
 echo "== Contrôle de fraîcheur (moins de ${FRAICHEUR_H} h)"
 for nom in "${projets[@]}"; do
-  if [[ -z "$(find "$BACKUPS_ROOT/$nom" -maxdepth 1 -type f -name '*.age' -mmin -$((FRAICHEUR_H * 60)) -print -quit)" ]]; then
+  read -ra motifs_exclure <<<"${exclus_projet[$nom]:-}"
+  args_local=(-maxdepth 1 -type f -name '*.age' -mmin -$((FRAICHEUR_H * 60)))
+  filtres_exclus=(--filter '- .en-cours.*/**')
+  for m in ${motifs_exclure[@]+"${motifs_exclure[@]}"}; do
+    args_local+=(! -name "$m")
+    filtres_exclus+=(--filter "- $m")
+  done
+  if [[ -z "$(find "$BACKUPS_ROOT/$nom" "${args_local[@]}" -print -quit)" ]]; then
     echo "$nom : aucune sauvegarde locale récente, non contrôlé."
     continue
   fi
-  recents="$(rclone lsf --files-only "${filters[@]}" --max-age "${FRAICHEUR_H}h" \
-    "horssite:$bucket/$nom/")" || recents=""
+  recents="$(rclone lsf --files-only "${filtres_exclus[@]}" --filter '+ *.age' --filter '- *' \
+    --max-depth 1 --max-age "${FRAICHEUR_H}h" "horssite:$bucket/$nom/")" || recents=""
   if [[ -z "$recents" ]]; then
     echo "$nom : AUCUNE copie hors site de moins de ${FRAICHEUR_H} h." >&2
     echec=1

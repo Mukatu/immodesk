@@ -632,11 +632,19 @@ ni de suppression) avec `--immutable`.
 **Ce que fait le script.** `hors-site.sh`, lancé en root toutes les 6 h par
 `watuneed-hors-site.timer`, parcourt chaque dossier `/var/backups/<projet>/` et copie
 vers `<bucket>/<projet>/` les seuls fichiers `*.age` de moins de 72 h (ni `*.partiel`,
-ni dossiers `.en-cours.*`). Un projet listé dans `HORS_SITE_DERNIER_SEULEMENT` n'envoie
-que son fichier le plus récent : c'est le cas d'Artisan, qui produit un dump toutes les
-15 minutes ; son **RPO hors site est donc de 6 heures**. Puis, pour chaque projet ayant
-un fichier local de moins de 26 h, il vérifie qu'un fichier distant de moins de 26 h
-existe, dans les deux modes. Sinon : sortie non nulle, alerte (journal, ntfy via
+ni dossiers `.en-cours.*`). `HORS_SITE_DERNIER_SEULEMENT` (entrées `projet` ou
+`projet:motif`, le motif étant un glob de nom de fichier) limite l'envoi au fichier le
+plus récent du projet, ou du seul motif : les autres fichiers suivent la règle normale.
+`HORS_SITE_EXCLURE` (`projet:motif`) garde des fichiers en local, sans jamais les
+envoyer. Pour Artisan : `HORS_SITE_DERNIER_SEULEMENT=artisan:artisan-base-*.age` (un dump
+de base toutes les 15 minutes, seul le dernier part ; **RPO hors site de 6 heures**) et
+`HORS_SITE_EXCLURE=artisan:artisan-complete-*.age` (complète quotidienne, reste locale) ;
+`artisan-delta-*`, `artisan-hebdo-*` et `artisan-medias-complet-*` partent tous. Puis,
+pour chaque projet ayant un fichier local de moins de 26 h (hors fichiers exclus), il
+vérifie qu'un fichier distant de moins de 26 h existe ; avec
+`HORS_SITE_FRAICHEUR=projet:motif`, le contrôle porte sur chaque motif (pour Artisan,
+`artisan:artisan-base-*.age` : des deltas qui partent ne masquent pas des bases
+arrêtées). Sinon : sortie non nulle, alerte (journal, ntfy via
 `immodesk-alerte@`, et ntfy du script si `ALERT_NTFY_URL` est dans `hors-site.env`).
 
 #### Étapes à faire dans l'interface Backblaze (par vous)

@@ -3,7 +3,7 @@
  * Palette : rose (primaire, couleur dominante des actions principales et en-têtes) et
  * bleu (accent, usage volontairement discret — mises en avant secondaires et anneaux de
  * focus). La luminosité varie légèrement entre thèmes pour garder un contraste texte
- * suffisant (voir --primary-foreground / --accent-foreground) ; --success reste vert,
+ * suffisant (voir --primary-foreground / --accent-foreground) ; --success reste vert (#047857 en clair, #10B981 en sombre),
  * c'est un indicateur fonctionnel (paiement confirmé, bail actif), pas la couleur de marque.
  */
 
@@ -35,7 +35,7 @@
   --destructive: 0 68% 42%;
   --destructive-foreground: 0 0% 100%;
 
-  --success: 152 42% 30%;
+  --success: 162 94% 24%; /* #047857 */
   --success-foreground: 0 0% 100%;
 
   --warning: 36 82% 44%;
@@ -79,8 +79,8 @@
   --destructive: 0 62% 52%;
   --destructive-foreground: 0 0% 100%;
 
-  --success: 152 40% 48%;
-  --success-foreground: 150 20% 8%;
+  --success: 160 84% 39%; /* #10B981, fond sombre uniquement */
+  --success-foreground: 220 48% 8%; /* #0B121F */
 
   --warning: 36 75% 55%;
   --warning-foreground: 150 20% 8%;

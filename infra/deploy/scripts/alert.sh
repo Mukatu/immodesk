@@ -10,6 +10,6 @@ message="Immodesk : échec de $unit sur $(hostname) — voir journalctl -u $unit
 logger -p user.err -t immodesk-alerte "$message"
 url="$(env_value ALERT_NTFY_URL)"
 if [[ -n "$url" ]]; then
-  curl -fsS -m 20 -H "Priority: high" -d "$message" "$url" >/dev/null \
+  curl -4 -fsS -m 20 -H "Priority: high" -d "$message" "$url" >/dev/null \
     || logger -p user.err -t immodesk-alerte "Notification ntfy impossible ($url)"
 fi

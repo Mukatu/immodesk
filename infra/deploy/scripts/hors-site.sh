@@ -85,7 +85,7 @@ filters=(--filter '- .en-cours.*/**' --filter '+ *.age' --filter '- *' --max-dep
 alerte() {
   logger -p user.err -t watuneed-hors-site "$1"
   if [[ -n "$ntfy_url" ]]; then
-    curl -fsS -m 20 -H "Priority: high" -d "$1" "$ntfy_url" >/dev/null \
+    curl -4 -fsS -m 20 -H "Priority: high" -d "$1" "$ntfy_url" >/dev/null \
       || logger -p user.err -t watuneed-hors-site "Notification ntfy impossible"
   fi
 }

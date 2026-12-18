@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/money_xaf_text.dart';
 import '../controllers/momo_aggregator_controller.dart';
 import '../controllers/momo_aggregator_state.dart';
@@ -33,7 +34,7 @@ class MomoAggregatorResultView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.check_circle, color: Colors.green, size: 56),
+            const Icon(Icons.check_circle, color: AppTheme.success, size: 56),
             const SizedBox(height: 16),
             const Text(
               'Paiement confirmé',

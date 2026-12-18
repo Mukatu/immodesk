@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../../../core/media/image_compressor.dart';
 import '../../../../core/media/image_picker_service.dart';
 import '../../../../core/sync/ulid.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Capture d'une preuve de paiement — photo (caméra) ou fichier déjà
 /// enregistré (galerie), compressée comme les autres photos de
@@ -84,7 +85,7 @@ class _PaymentProofCaptureState extends ConsumerState<PaymentProofCapture> {
           const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(Icons.check_circle, color: Colors.green, size: 18),
+              const Icon(Icons.check_circle, color: AppTheme.success, size: 18),
               const SizedBox(width: 4),
               const Expanded(child: Text('Preuve jointe')),
               if (widget.onCleared != null)

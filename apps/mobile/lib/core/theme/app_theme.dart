@@ -35,8 +35,8 @@ abstract final class AppTheme {
   /// --border : hsl(150 12% 87%).
   static const Color border = Color(0xFFDAE2DE);
 
-  /// --success : hsl(152 42% 30%), indicateur fonctionnel et non couleur de marque.
-  static const Color success = Color(0xFF2C6D4F);
+  /// --success : #047857 (hsl(162 94% 24%)), indicateur fonctionnel et non couleur de marque.
+  static const Color success = Color(0xFF047857);
 
   /// Texte blanc sur aplat rose ou bleu : gras, comme sur le web.
   static const TextStyle onBrandTextStyle = TextStyle(

@@ -144,7 +144,7 @@ export default function BauxPage() {
   }
 
   // Bonus : la ligne dont le panneau contextuel affiche le détail reste visuellement
-  // repérable (liseré `bg-accent`, même codage que l'item actif de la sidebar) tant que
+  // repérable (fond `bg-choix` et liseré vert `bg-primary`, comme l'item actif de la sidebar) tant que
   // le panneau reste ouvert — utile puisqu'il est non modal et qu'on peut continuer à
   // parcourir/scroller la liste pendant qu'il affiche encore la ligne précédente.
   if (!isContextPanelOpen && selectedLeaseId !== null) setSelectedLeaseId(null);
@@ -252,7 +252,7 @@ export default function BauxPage() {
         }
         getRowClassName={(lease) =>
           lease.id === selectedLeaseId
-            ? 'relative bg-muted/60 before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-accent'
+            ? 'relative bg-choix before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-primary'
             : undefined
         }
       />

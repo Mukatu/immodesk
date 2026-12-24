@@ -41,11 +41,11 @@ function Brand({ collapsed }: { collapsed: boolean }) {
   return (
     <Link
       href="/app"
-      className="flex items-center gap-2 px-4 py-4 text-lg font-semibold text-foreground"
+      className="flex items-center gap-2 px-4 py-4 text-lg font-semibold text-sur-nuit"
     >
       <span
         aria-hidden="true"
-        className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground"
+        className="flex size-8 shrink-0 items-center justify-center rounded-md bg-menthe text-sm font-bold text-nuit"
       >
         I
       </span>
@@ -101,7 +101,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-screen">
         <aside
           className={cn(
-            'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-card lg:flex',
+            'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-sur-nuit/15 bg-nuit lg:flex',
             collapsed ? 'w-[66px]' : 'w-[232px]',
           )}
         >
@@ -116,12 +116,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-          <SheetContent side="left" className="flex w-72 flex-col gap-0 p-0">
+          <SheetContent
+            side="left"
+            className="flex w-72 flex-col gap-0 border-sur-nuit/15 bg-nuit p-0 text-sur-nuit"
+          >
             <SheetHeader className="sr-only">
               <SheetTitle>Navigation principale</SheetTitle>
             </SheetHeader>
             <Brand collapsed={false} />
-            <div className="flex-1 overflow-y-auto border-t border-border px-2 py-4">
+            <div className="flex-1 overflow-y-auto border-t border-sur-nuit/15 px-2 py-4">
               <SidebarNavList
                 isOwner={isOwner}
                 isPlatformAdmin={isPlatformAdmin}

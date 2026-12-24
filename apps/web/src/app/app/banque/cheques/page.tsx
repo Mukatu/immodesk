@@ -251,7 +251,7 @@ export default function ChequesPage() {
         getRowLabel={(check) => `Voir le détail du chèque n° ${check.checkNumber}`}
         getRowClassName={(check) => {
           if (check.id === selectedCheckId) {
-            return 'relative bg-muted/60 before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-accent';
+            return 'relative bg-choix before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-primary';
           }
           if (check.status === 'DEPOSITED' && check.ageDays > LATE_DEPOSIT_THRESHOLD_DAYS) {
             return 'bg-warning/10';

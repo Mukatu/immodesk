@@ -251,7 +251,7 @@ export default function DepotsPage() {
         }
         getRowClassName={(deposit) =>
           deposit.id === selectedDepositId
-            ? 'relative bg-muted/60 before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-accent'
+            ? 'relative bg-choix before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-primary'
             : undefined
         }
       />

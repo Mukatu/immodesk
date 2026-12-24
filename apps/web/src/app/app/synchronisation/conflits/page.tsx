@@ -152,7 +152,7 @@ export default function SynchronisationConflitsPage() {
         getRowLabel={(conflict) => `Voir le résumé du conflit ${conflict.clientRef}`}
         getRowClassName={(conflict) =>
           conflict.id === selectedContextId
-            ? 'relative bg-muted/60 before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-accent'
+            ? 'relative bg-choix before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-primary'
             : undefined
         }
       />

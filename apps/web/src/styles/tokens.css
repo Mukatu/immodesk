@@ -1,49 +1,74 @@
 /*
- * Design tokens Immodesk.
- * Palette : rose (primaire, couleur dominante des actions principales et en-têtes) et
- * bleu (accent, usage volontairement discret — mises en avant secondaires et anneaux de
- * focus). La luminosité varie légèrement entre thèmes pour garder un contraste texte
- * suffisant (voir --primary-foreground / --accent-foreground) ; --success reste vert (#047857 en clair, #10B981 en sombre),
- * c'est un indicateur fonctionnel (paiement confirmé, bail actif), pas la couleur de marque.
+ * Design tokens Immodesk, charte Watuneed (Polaris Artisan et Polaris Copilot).
+ * Source : polaris_artisan/docs/charte ; répartition des rôles reprise de Polaris Copilot.
+ * Trois rôles : bleu nuit #0F2A4A = structure (texte principal, barre latérale) ;
+ * vert d'action #047857 = actions principales sur fond clair (texte blanc, 5,48:1,
+ * survol #065F46 à 7,68:1) ; rose = accompagnement (--accent, #BE185D en clair).
+ * Le vert vif #10B981 n'apparaît JAMAIS sur fond clair : thème sombre et barre latérale
+ * nuit seulement, avec un texte bleu nuit dessus (jamais blanc : 2,5:1).
+ * Le bleu #3B82F6 ne sert plus qu'à l'anneau de focus (--ring).
+ *
+ * Contrastes (WCAG 2.1) des couples de texte, thème clair :
+ *   foreground #0F2A4A sur background #F4F6F9 13,37 · sur card #FFFFFF 14,48
+ *   muted-foreground #5B6B80 sur card 5,44 · sur background 5,03 · sur muted 4,80
+ *   primary-foreground #FFFFFF sur primary #047857 5,48 · sur survol #065F46 7,68
+ *   accent-foreground #FFFFFF sur accent #BE185D 6,04 · destructive-foreground sur #B42222 6,58
+ *   warning-foreground #19241F sur warning #CC8314 5,20
+ * Thème sombre :
+ *   foreground #F4F6F9 sur background #0B1D33 15,67 · sur card #0F2A4A 13,37
+ *   muted-foreground #B9C6D8 sur background 9,80 · sur muted #16335A 7,33
+ *   primary-foreground #0F2A4A sur primary #10B981 5,71 · accent-foreground #0F2A4A sur #F9A8D4 7,98
+ *   destructive-foreground #0B1D33 sur #F87171 6,13 · warning-foreground #0B1D33 sur #E3A23B 7,67
+ * Barre latérale (nuit, les deux thèmes) : blanc sur #0F2A4A 14,48 · #B9C6D8 8,36 ·
+ *   #10B981 5,71 · #F9A8D4 7,98.
+ * Hors texte : anneau #3B82F6 sur background clair 3,40 · sur fond sombre 4,61.
  */
 
 :root {
-  /* Fond du corps légèrement grisé (au lieu de blanc pur) : le rose et le bleu de marque
-     s'affirment davantage sur ce gris qu'ils ne le feraient sur un blanc qui les écraserait
-     visuellement. Les cartes restent en blanc pur (--card) pour ressortir sur ce fond. */
-  --background: 150 10% 97%;
-  --foreground: 150 18% 12%;
+  --background: 216 29.4% 96.7%; /* #F4F6F9 */
+  --foreground: 212.5 66.3% 17.5%; /* #0F2A4A */
 
   --card: 0 0% 100%;
-  --card-foreground: 150 18% 12%;
+  --card-foreground: 212.5 66.3% 17.5%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 150 18% 12%;
+  --popover-foreground: 212.5 66.3% 17.5%;
 
-  --primary: 330 81% 60%;
+  --primary: 162.9 93.5% 24.3%; /* #047857 */
   --primary-foreground: 0 0% 100%;
+  --primary-hover: 164 86% 20%; /* #065F46 */
 
-  --secondary: 36 32% 94%;
-  --secondary-foreground: 150 18% 14%;
+  --secondary: 214 39% 93%; /* #E6ECF4 */
+  --secondary-foreground: 212.5 66.3% 17.5%;
 
-  --muted: 150 10% 95%;
-  --muted-foreground: 150 8% 42%;
+  --muted: 213.3 33.3% 94.7%; /* #EDF1F6 */
+  --muted-foreground: 214 17% 43%; /* #5B6B80 */
 
-  --accent: 217 91% 60%;
+  --accent: 335.1 77.6% 42%; /* #BE185D, rose encre */
   --accent-foreground: 0 0% 100%;
 
-  --destructive: 0 68% 42%;
+  /* Sélection de ligne et choix (charte : « choix »). */
+  --choix: 151.8 81% 95.9%; /* #ECFDF5 */
+
+  --destructive: 0 68% 42%; /* #B42222 */
   --destructive-foreground: 0 0% 100%;
 
-  --success: 162 94% 24%; /* #047857 */
+  --success: 162.9 93.5% 24.3%; /* #047857 */
   --success-foreground: 0 0% 100%;
 
-  --warning: 36 82% 44%;
-  --warning-foreground: 0 0% 100%;
+  --warning: 36 82% 44%; /* #CC8314 */
+  --warning-foreground: 153 18% 12%; /* #19241F */
 
-  --border: 150 12% 87%;
-  --input: 150 12% 87%;
-  --ring: 217 91% 60%;
+  --border: 214.3 31.8% 91.4%; /* #E2E8F0 */
+  --input: 213 27% 84%; /* #CBD5E1 */
+  --ring: 217.2 91.2% 59.8%; /* #3B82F6 */
+
+  /* Barre latérale : bleu nuit dans les deux thèmes. */
+  --nuit: 212.5 66.3% 17.5%; /* #0F2A4A */
+  --sur-nuit: 0 0% 100%;
+  --sur-nuit-2: 214.8 28.4% 78.6%; /* #B9C6D8 */
+  --menthe: 160.1 84.1% 39.4%; /* #10B981, fond sombre seulement */
+  --etat-nuit: 327.4 87.1% 81.8%; /* #F9A8D4 */
 
   --radius: 0.6rem;
 
@@ -52,40 +77,41 @@
 }
 
 .dark {
-  --background: 150 20% 7%;
-  --foreground: 150 8% 94%;
+  --background: 213 64.5% 12.2%; /* #0B1D33 */
+  --foreground: 216 29.4% 96.7%; /* #F4F6F9 */
 
-  --card: 150 16% 10%;
-  --card-foreground: 150 8% 94%;
+  --card: 212.5 66.3% 17.5%; /* #0F2A4A */
+  --card-foreground: 216 29.4% 96.7%;
 
-  --popover: 150 16% 10%;
-  --popover-foreground: 150 8% 94%;
+  --popover: 212.5 66.3% 17.5%;
+  --popover-foreground: 216 29.4% 96.7%;
 
-  --primary: 330 81% 60%;
-  /* Blanc en thème sombre comme en thème clair : le rose --primary est identique
-     dans les deux thèmes, il n'y a donc aucune raison d'y poser un texte sombre.
-     Un texte presque noir sur ce rose était illisible sur les boutons. */
-  --primary-foreground: 0 0% 100%;
+  /* Vert vif autorisé ici : fond sombre, texte bleu nuit (5,71:1), jamais blanc. */
+  --primary: 160.1 84.1% 39.4%; /* #10B981 */
+  --primary-foreground: 212.5 66.3% 17.5%;
+  --primary-hover: 160.1 84.1% 45%;
 
-  --secondary: 150 12% 16%;
-  --secondary-foreground: 150 8% 94%;
+  --secondary: 213 56% 24%; /* #1B3A5F */
+  --secondary-foreground: 216 29.4% 96.7%;
 
-  --muted: 150 12% 16%;
-  --muted-foreground: 150 8% 68%;
+  --muted: 214.4 60.7% 22%; /* #16335A */
+  --muted-foreground: 214.8 28.4% 78.6%; /* #B9C6D8 */
 
-  --accent: 217 91% 60%;
-  --accent-foreground: 150 20% 8%;
+  --accent: 327.4 87.1% 81.8%; /* #F9A8D4 */
+  --accent-foreground: 212.5 66.3% 17.5%;
 
-  --destructive: 0 62% 52%;
-  --destructive-foreground: 0 0% 100%;
+  --choix: 213 56% 24%; /* #1B3A5F */
 
-  --success: 160 84% 39%; /* #10B981, fond sombre uniquement */
-  --success-foreground: 220 48% 8%; /* #0B121F */
+  --destructive: 0 90.6% 70.8%; /* #F87171 */
+  --destructive-foreground: 213 64.5% 12.2%;
 
-  --warning: 36 75% 55%;
-  --warning-foreground: 150 20% 8%;
+  --success: 160.1 84.1% 39.4%; /* #10B981, fond sombre seulement */
+  --success-foreground: 219 47.6% 8.2%; /* #0B121F */
 
-  --border: 150 12% 20%;
-  --input: 150 12% 20%;
-  --ring: 217 91% 60%;
+  --warning: 37 75% 56%; /* #E3A23B */
+  --warning-foreground: 213 64.5% 12.2%;
+
+  --border: 212.6 45.5% 30.2%; /* #2A4A70 */
+  --input: 211.9 36.4% 42.5%; /* #456A94 */
+  --ring: 217.2 91.2% 59.8%;
 }

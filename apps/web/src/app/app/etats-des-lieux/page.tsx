@@ -273,7 +273,7 @@ export default function EtatsDesLieuxPage() {
         getRowLabel={(inspection) => `Voir le détail de l'état des lieux ${inspection.reference}`}
         getRowClassName={(inspection) =>
           inspection.id === selectedInspectionId
-            ? 'relative bg-muted/60 before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-accent'
+            ? 'relative bg-choix before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-primary'
             : undefined
         }
       />

@@ -83,7 +83,7 @@ export default function LocatairesPage() {
     });
   }
 
-  // Bonus : cf. commentaire équivalent dans /app/baux/page.tsx — liseré `bg-accent`
+  // Bonus : cf. commentaire équivalent dans /app/baux/page.tsx — fond `bg-choix` et liseré `bg-primary`
   // synchronisé avec l'état ouvert/fermé du panneau non modal.
   if (!isContextPanelOpen && selectedTenantId !== null) setSelectedTenantId(null);
 
@@ -170,7 +170,7 @@ export default function LocatairesPage() {
         getRowLabel={(tenant) => `Voir le détail de ${tenant.displayName}`}
         getRowClassName={(tenant) =>
           tenant.id === selectedTenantId
-            ? 'relative bg-muted/60 before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-accent'
+            ? 'relative bg-choix before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-primary'
             : undefined
         }
       />

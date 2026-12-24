@@ -255,7 +255,7 @@ export default function MandatsPage() {
         getRowLabel={(mandate) => `Voir le détail du mandat ${mandate.reference}`}
         getRowClassName={(mandate) =>
           mandate.id === selectedMandateId
-            ? 'relative bg-muted/60 before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-accent'
+            ? 'relative bg-choix before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-primary'
             : undefined
         }
       />

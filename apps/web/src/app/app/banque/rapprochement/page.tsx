@@ -773,7 +773,7 @@ export default function RapprochementBancairePage() {
         getRowLabel={(row) => `Voir le détail de la ligne ${row.label}`}
         getRowClassName={(row) => {
           if (row.id === contextLineId) {
-            return 'relative bg-muted/60 before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-accent';
+            return 'relative bg-choix before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-primary';
           }
           return row.ageDays > 30 ? 'bg-warning/10' : undefined;
         }}

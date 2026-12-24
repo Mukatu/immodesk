@@ -268,7 +268,7 @@ export default function DepensesPage() {
         getRowLabel={(expense) => `Voir le détail de la dépense ${expense.reference}`}
         getRowClassName={(expense) =>
           expense.id === selectedExpenseId
-            ? 'relative bg-muted/60 before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-accent'
+            ? 'relative bg-choix before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-primary'
             : undefined
         }
       />

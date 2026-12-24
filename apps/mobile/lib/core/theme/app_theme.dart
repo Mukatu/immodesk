@@ -1,44 +1,52 @@
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/material.dart';
 
-/// Thème Material 3 d'Immodesk, aligné sur la charte du web
-/// (`apps/web/src/styles/tokens.css`, thème clair) : rose en primaire, bleu en accent.
+/// Thème Material 3 d'Immodesk, charte Watuneed (Polaris Artisan et Polaris Copilot),
+/// alignée sur `apps/web/src/styles/tokens.css` (thème clair) : vert d'action en
+/// primaire, rose encre en accent, bleu nuit pour le texte et la barre du haut.
 ///
 /// Les couleurs sont posées explicitement (pas de `fromSeed`, qui dériverait vers
-/// d'autres teintes). Le blanc sur le rose (3,56:1) et sur le bleu (3,64:1) est sous
-/// 4,5:1 : comme sur le web, ce texte est en gras (catégorie « grand texte » du WCAG,
-/// seuil 3:1), voir [onBrandTextStyle].
+/// d'autres teintes). Contrastes : blanc sur #047857 5,48:1 ; blanc sur #BE185D 6,04:1 ;
+/// #0F2A4A sur #F4F6F9 13,37:1 ; #5B6B80 sur #F4F6F9 5,03:1 ; blanc sur #0F2A4A 14,48:1.
+/// Le vert vif #10B981 n'est jamais utilisé : il est réservé aux fonds sombres.
 abstract final class AppTheme {
-  /// --primary : hsl(330 81% 60%).
-  static const Color primary = Color(0xFFEC4699);
+  /// --primary : #047857, action principale sur fond clair (texte blanc).
+  static const Color primary = Color(0xFF047857);
 
-  /// --accent : hsl(217 91% 60%).
-  static const Color accent = Color(0xFF3C83F6);
+  /// Survol / appui des actions principales : #065F46 (blanc dessus 7,68:1).
+  static const Color primaryPressed = Color(0xFF065F46);
 
-  /// --destructive : hsl(0 68% 42%).
+  /// --accent : #BE185D, rose encre (accompagnement).
+  static const Color accent = Color(0xFFBE185D);
+
+  /// --nuit : #0F2A4A, structure (barre du haut).
+  static const Color nuit = Color(0xFF0F2A4A);
+
+  /// --destructive : #B42222.
   static const Color destructive = Color(0xFFB42222);
 
-  /// --background : hsl(150 10% 97%).
-  static const Color background = Color(0xFFF7F8F7);
+  /// --background : #F4F6F9.
+  static const Color background = Color(0xFFF4F6F9);
 
-  /// --foreground : hsl(150 18% 12%).
-  static const Color foreground = Color(0xFF19241F);
+  /// --foreground : #0F2A4A.
+  static const Color foreground = Color(0xFF0F2A4A);
 
-  /// --muted : hsl(150 10% 95%).
-  static const Color muted = Color(0xFFF1F4F2);
+  /// --muted : #EDF1F6.
+  static const Color muted = Color(0xFFEDF1F6);
 
-  /// --muted-foreground : hsl(150 8% 42%).
-  static const Color mutedForeground = Color(0xFF63746B);
+  /// --muted-foreground : #5B6B80.
+  static const Color mutedForeground = Color(0xFF5B6B80);
 
-  /// --secondary : hsl(36 32% 94%).
-  static const Color secondary = Color(0xFFF5F1EB);
+  /// --secondary : #E6ECF4.
+  static const Color secondary = Color(0xFFE6ECF4);
 
-  /// --border : hsl(150 12% 87%).
-  static const Color border = Color(0xFFDAE2DE);
+  /// --border : #E2E8F0.
+  static const Color border = Color(0xFFE2E8F0);
 
-  /// --success : #047857 (hsl(162 94% 24%)), indicateur fonctionnel et non couleur de marque.
+  /// --success : #047857, indicateur fonctionnel.
   static const Color success = Color(0xFF047857);
 
-  /// Texte blanc sur aplat rose ou bleu : gras, comme sur le web.
+  /// Libellé des boutons pleins : gras, comme les libellés de la charte.
   static const TextStyle onBrandTextStyle = TextStyle(
     fontWeight: FontWeight.w700,
   );
@@ -73,8 +81,9 @@ abstract final class AppTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: colorScheme.surface,
       appBarTheme: AppBarTheme(
-        backgroundColor: colorScheme.surface,
-        foregroundColor: colorScheme.onSurface,
+        backgroundColor: nuit,
+        foregroundColor: Colors.white,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
         elevation: 0,
         centerTitle: false,
       ),
@@ -85,13 +94,22 @@ abstract final class AppTheme {
         filled: true,
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
-          textStyle: onBrandTextStyle,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
+        style:
+            FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+              textStyle: onBrandTextStyle,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ).copyWith(
+              backgroundColor: WidgetStateProperty.resolveWith(
+                (states) =>
+                    states.contains(WidgetState.pressed) ||
+                        states.contains(WidgetState.hovered)
+                    ? primaryPressed
+                    : null,
+              ),
+            ),
       ),
       cardTheme: CardThemeData(
         elevation: 0,

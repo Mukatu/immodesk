@@ -212,7 +212,7 @@ export function SidebarNavList({
               <div
                 role="separator"
                 aria-orientation="horizontal"
-                className="my-2 border-t border-border"
+                className="my-2 border-t border-sur-nuit/15"
               />
             ) : null}
             {group.label && !collapsed ? (
@@ -222,7 +222,7 @@ export function SidebarNavList({
                   onClick={() => toggleGroup(group.label!)}
                   aria-expanded={!groupIsCollapsed}
                   aria-controls={panelId}
-                  className="flex w-full items-center justify-between rounded-md px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground"
+                  className="flex w-full items-center justify-between rounded-md px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wide text-sur-nuit-2 transition-colors hover:text-sur-nuit"
                 >
                   <span>{group.label}</span>
                   <ChevronRight
@@ -230,15 +230,15 @@ export function SidebarNavList({
                     className={cn(
                       'size-3.5 shrink-0 transition-transform duration-150',
                       !groupIsCollapsed && 'rotate-90',
-                      // Deuxième usage discret du bleu d'accent : le chevron du groupe qui
-                      // contient la page courante reste bleu, même une fois replié — un repère
-                      // de position sans dépendre de l'interaction (survol/focus).
-                      groupHasActiveItem && 'text-accent',
+                      // Le chevron du groupe qui contient la page courante reste rose clair,
+                      // même une fois replié : un repère de position sans dépendre de
+                      // l'interaction (survol/focus).
+                      groupHasActiveItem && 'text-etat-nuit',
                     )}
                   />
                 </button>
               ) : (
-                <p className="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wide text-sur-nuit-2">
                   {group.label}
                 </p>
               )
@@ -256,14 +256,12 @@ export function SidebarNavList({
                       aria-label={collapsed ? label : undefined}
                       title={collapsed ? label : undefined}
                       className={cn(
-                        'relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
+                        'relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-sur-nuit-2 transition-colors hover:bg-sur-nuit/10 hover:text-sur-nuit',
                         collapsed && 'justify-center px-2',
                         active &&
-                          // Fond + texte teinte primaire (rose) déjà en place, inchangés.
-                          // Liseré gauche en bleu d'accent en plus, seul repère non lié à une
-                          // interaction : sans lui le bleu de la marque n'apparaît que sur les
-                          // anneaux de focus clavier.
-                          "bg-primary/10 text-primary before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-accent before:content-[''] hover:bg-primary/10 hover:text-primary",
+                          // Page courante : texte blanc sur fond nuit éclairci, liseré menthe
+                          // (vert vif, autorisé car fond sombre).
+                          "bg-sur-nuit/10 text-sur-nuit before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-menthe before:content-[''] hover:bg-sur-nuit/10 hover:text-sur-nuit",
                       )}
                     >
                       <Icon className="size-4 shrink-0" aria-hidden="true" />

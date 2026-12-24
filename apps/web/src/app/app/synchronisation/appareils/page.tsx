@@ -142,7 +142,7 @@ export default function SynchronisationAppareilsPage() {
   const rowClassName = React.useCallback(
     (device: DeviceStatus) => {
       if (device.deviceId === selectedDeviceId) {
-        return 'relative bg-muted/60 before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-accent';
+        return 'relative bg-choix before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-primary';
       }
       const silent =
         !device.lastBatchAt || hoursSince(device.lastBatchAt) > DEVICE_SILENT_THRESHOLD_HOURS;

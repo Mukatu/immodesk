@@ -35,6 +35,11 @@
   --color-accent: hsl(var(--accent));
   --color-accent-foreground: hsl(var(--accent-foreground));
 
+  --color-rose: hsl(var(--rose));
+  --color-rose-foreground: hsl(var(--rose-foreground));
+  --color-rose-doux: hsl(var(--rose-doux));
+  --color-rose-encre: hsl(var(--rose-encre));
+
   --color-choix: hsl(var(--choix));
   --color-nuit: hsl(var(--nuit));
   --color-sur-nuit: hsl(var(--sur-nuit));

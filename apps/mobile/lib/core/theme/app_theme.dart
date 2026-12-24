@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 /// Thème Material 3 d'Immodesk, charte Watuneed (Polaris Artisan et Polaris Copilot),
 /// alignée sur `apps/web/src/styles/tokens.css` (thème clair) : vert d'action en
 /// primaire, rose encre en accent, bleu nuit pour le texte et la barre du haut.
+/// Le rose accompagne et n'est jamais une action : élément actif de la navigation
+/// ([rose]), pastilles d'icônes et initiales ([roseEncre] sur [roseDoux]), danger.
 ///
 /// Les couleurs sont posées explicitement (pas de `fromSeed`, qui dériverait vers
 /// d'autres teintes). Contrastes : blanc sur #047857 5,48:1 ; blanc sur #BE185D 6,04:1 ;
+/// #BE185D sur #FCE7F3 5,14:1 ; blanc sur #EC4899 3,53:1 (icône seulement) ;
 /// #0F2A4A sur #F4F6F9 13,37:1 ; #5B6B80 sur #F4F6F9 5,03:1 ; blanc sur #0F2A4A 14,48:1.
 /// Le vert vif #10B981 n'est jamais utilisé : il est réservé aux fonds sombres.
 abstract final class AppTheme {
@@ -19,11 +22,24 @@ abstract final class AppTheme {
   /// --accent : #BE185D, rose encre (accompagnement).
   static const Color accent = Color(0xFFBE185D);
 
+  /// --rose : #EC4899, onglet actif de la navigation et compteur. Blanc dessus
+  /// 3,53:1 : icône (3:1) ou grand texte gras (19 sp, 800) seulement.
+  static const Color rose = Color(0xFFEC4899);
+
+  /// --rose-doux : #FCE7F3, fond des pastilles d'icônes, des initiales et des erreurs.
+  static const Color roseDoux = Color(0xFFFCE7F3);
+
+  /// --rose-encre : #BE185D, icônes, initiales et texte rose (5,14:1 sur rose doux).
+  static const Color roseEncre = Color(0xFFBE185D);
+
   /// --nuit : #0F2A4A, structure (barre du haut).
   static const Color nuit = Color(0xFF0F2A4A);
 
-  /// --destructive : #B42222.
-  static const Color destructive = Color(0xFFB42222);
+  /// --destructive : #BE185D, le danger est un rose foncé (plus de rouge).
+  static const Color destructive = roseEncre;
+
+  /// Icônes et libellés inactifs de la navigation : #B9C6D8 (8,36:1 sur nuit).
+  static const Color navUnselected = Color(0xFFB9C6D8);
 
   /// --background : #F4F6F9.
   static const Color background = Color(0xFFF4F6F9);
@@ -62,6 +78,8 @@ abstract final class AppTheme {
       onTertiary: foreground,
       error: destructive,
       onError: Colors.white,
+      errorContainer: roseDoux,
+      onErrorContainer: roseEncre,
       surface: background,
       onSurface: foreground,
       onSurfaceVariant: mutedForeground,
@@ -86,6 +104,32 @@ abstract final class AppTheme {
         systemOverlayStyle: SystemUiOverlayStyle.light,
         elevation: 0,
         centerTitle: false,
+      ),
+      // Navigation du bas sur bleu nuit : pastille rose sous l'icône active (blanche,
+      // 3,53:1), libellés blancs (14,48:1) ou bleu-gris clair (8,36:1) ; jamais de
+      // libellé sur le rose.
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: nuit,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: rose,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? Colors.white
+                : navUnselected,
+          ),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            fontSize: 12,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w700
+                : FontWeight.w500,
+            color: states.contains(WidgetState.selected)
+                ? Colors.white
+                : navUnselected,
+          ),
+        ),
       ),
       inputDecorationTheme: const InputDecorationTheme(
         border: OutlineInputBorder(

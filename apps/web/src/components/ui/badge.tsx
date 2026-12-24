@@ -13,6 +13,11 @@ const badgeVariants = cva(
         destructive: 'border-transparent bg-destructive text-destructive-foreground',
         success: 'border-transparent bg-success text-success-foreground',
         warning: 'border-transparent bg-warning text-warning-foreground',
+        // Accompagnement : rose encre sur rose doux (5,14:1), jamais une action.
+        doux: 'border-transparent bg-rose-doux text-rose-encre',
+        // Compteur : blanc sur #EC4899 = 3,53:1, donc grand texte gras seulement (19 px, 800).
+        compteur:
+          'min-w-6 justify-center border-transparent bg-rose px-2 py-0 text-[1.1875rem] font-extrabold leading-6 text-rose-foreground',
         outline: 'border-border text-foreground',
       },
     },

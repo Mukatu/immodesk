@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/router/route_paths.dart';
 import '../../../../shared/widgets/money_xaf_text.dart';
 import '../controllers/payment_method_choice_controller.dart';
+import '../../../../shared/widgets/icon_pastille.dart';
 
 /// Depuis une facture de la tournée : choix du mode de paiement selon les
 /// instructions de paiement (`docs/api/phase4-contract.md`) — espèces
@@ -56,7 +57,7 @@ class PaymentMethodChoiceScreen extends ConsumerWidget {
               const SizedBox(height: 8),
               ListTile(
                 key: const ValueKey('payment-method-cash'),
-                leading: const Icon(Icons.payments_outlined),
+                leading: const IconPastille(Icons.payments_outlined),
                 title: const Text('Espèces'),
                 subtitle: const Text('Encaissement avec signature ou reçu'),
                 onTap: () =>
@@ -65,7 +66,7 @@ class PaymentMethodChoiceScreen extends ConsumerWidget {
               if (state.canDeclareMobileMoney)
                 ListTile(
                   key: const ValueKey('payment-method-momo-declared'),
-                  leading: const Icon(Icons.phone_android_outlined),
+                  leading: const IconPastille(Icons.phone_android_outlined),
                   title: const Text('Mobile Money déclaré'),
                   subtitle: const Text(
                     'Le locataire a déjà payé et déclare sa référence',
@@ -76,7 +77,7 @@ class PaymentMethodChoiceScreen extends ConsumerWidget {
               if (state.canDeclareBankTransfer)
                 ListTile(
                   key: const ValueKey('payment-method-bank-transfer'),
-                  leading: const Icon(Icons.account_balance_outlined),
+                  leading: const IconPastille(Icons.account_balance_outlined),
                   title: const Text('Virement bancaire'),
                   subtitle: const Text('Déclaration avec preuve obligatoire'),
                   onTap: () => context.push(
@@ -86,7 +87,7 @@ class PaymentMethodChoiceScreen extends ConsumerWidget {
               if (state.canUseAggregator)
                 ListTile(
                   key: const ValueKey('payment-method-momo-aggregator'),
-                  leading: const Icon(Icons.bolt_outlined),
+                  leading: const IconPastille(Icons.bolt_outlined),
                   title: const Text('Mobile Money immédiat'),
                   subtitle: const Text('Paiement déclenché depuis le lieu'),
                   onTap: () =>

@@ -256,15 +256,25 @@ export function SidebarNavList({
                       aria-label={collapsed ? label : undefined}
                       title={collapsed ? label : undefined}
                       className={cn(
-                        'relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-sur-nuit-2 transition-colors hover:bg-sur-nuit/10 hover:text-sur-nuit',
-                        collapsed && 'justify-center px-2',
+                        'relative flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm font-medium text-sur-nuit-2 transition-colors hover:bg-sur-nuit/10 hover:text-sur-nuit',
+                        collapsed && 'justify-center',
+                        // Page courante : libellé blanc sur fond nuit éclairci (14,48:1) et icône
+                        // blanche dans une pastille rose (#EC4899, 3,53:1 : seuil 3:1 d'une icône).
+                        // Pas de libellé blanc sur le rose : à 14 px il serait sous 4,5:1.
                         active &&
-                          // Page courante : texte blanc sur fond nuit éclairci, liseré menthe
-                          // (vert vif, autorisé car fond sombre).
-                          "bg-sur-nuit/10 text-sur-nuit before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-menthe before:content-[''] hover:bg-sur-nuit/10 hover:text-sur-nuit",
+                          'bg-sur-nuit/10 font-semibold text-sur-nuit hover:bg-sur-nuit/10 hover:text-sur-nuit',
                       )}
                     >
-                      <Icon className="size-4 shrink-0" aria-hidden="true" />
+                      <span
+                        aria-hidden="true"
+                        data-active-pill={active ? 'true' : undefined}
+                        className={cn(
+                          'flex size-7 shrink-0 items-center justify-center rounded-full',
+                          active && 'bg-rose text-rose-foreground',
+                        )}
+                      >
+                        <Icon className="size-4" />
+                      </span>
                       <span className={cn(collapsed && 'sr-only')}>{label}</span>
                     </Link>
                   );

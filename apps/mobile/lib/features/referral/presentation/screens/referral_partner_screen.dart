@@ -6,6 +6,7 @@ import '../../../../core/router/route_paths.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../domain/entities/referral_partner.dart';
 import '../controllers/referral_partner_controller.dart';
+import '../../../../shared/widgets/icon_pastille.dart';
 
 /// Écran « Devenir partenaire » (`docs/api/phase10-contract.md`, § Apport
 /// d'affaires), accessible à tout utilisateur authentifié depuis l'onglet
@@ -148,21 +149,21 @@ class _PartnerProfile extends StatelessWidget {
         const SizedBox(height: 16),
         ListTile(
           key: const ValueKey('referral-lead-tile'),
-          leading: const Icon(Icons.apartment_outlined),
+          leading: const IconPastille(Icons.apartment_outlined),
           title: const Text('Enregistrer un immeuble démarché'),
           onTap: () => context.push(RoutePaths.referralPropertyLead),
         ),
         const Divider(height: 1),
         ListTile(
           key: const ValueKey('referral-referrals-tile'),
-          leading: const Icon(Icons.groups_outlined),
+          leading: const IconPastille(Icons.groups_outlined),
           title: const Text('Mes filleuls'),
           onTap: () => context.push(RoutePaths.referralReferrals),
         ),
         const Divider(height: 1),
         ListTile(
           key: const ValueKey('referral-commissions-tile'),
-          leading: const Icon(Icons.payments_outlined),
+          leading: const IconPastille(Icons.payments_outlined),
           title: const Text('Mes commissions'),
           onTap: () => context.push(RoutePaths.referralCommissions),
         ),

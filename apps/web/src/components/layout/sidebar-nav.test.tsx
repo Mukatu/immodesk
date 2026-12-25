@@ -118,3 +118,19 @@ describe('SidebarNavList — groupes repliables (accordéon)', () => {
     }
   });
 });
+
+describe('SidebarNavList — élément actif rose', () => {
+  it("pose la pastille rose sur l'icône de la page courante seulement, libellé blanc", () => {
+    mockPathname = '/app';
+    const { container } = render(<SidebarNavList isOwner={false} />);
+
+    const link = screen.getByRole('link', { name: 'Tableau de bord' });
+    expect(link).toHaveAttribute('aria-current', 'page');
+    // Libellé blanc sur nuit (14,48:1), jamais sur le rose (3,53:1, grand texte seulement).
+    expect(link).toHaveClass('text-sur-nuit');
+    const pills = container.querySelectorAll('[data-active-pill="true"]');
+    expect(pills).toHaveLength(1);
+    expect(pills[0]).toHaveClass('bg-rose', 'text-rose-foreground');
+    expect(link).toContainElement(pills[0] as HTMLElement);
+  });
+});
